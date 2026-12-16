@@ -1205,13 +1205,6 @@
        faux et les blocs correspondants ne se declenchent jamais. */
     #btn-shake { background: #5e5e5e; width: 100%; font-size: 15px; padding: 10px; box-sizing: border-box; margin: 0; }
     #btn-shake:hover { background: #747474; }
-    /* « Afficher les peripheriques » : seulement en affichage « Simulation seule », hors vue agrandie (bandeau.js) */
-    #sim-voir-peripheriques { display: none; width: 100%; margin: 0; padding: 10px; box-sizing: border-box; min-height: 44px;
-        background: transparent; border: 1.5px solid #cf4400; border-radius: 8px; color: #ffb74d; font-size: 15px; font-weight: 700; cursor: pointer; }
-    #simulator-container.vue-simulation:not(.simulation-agrandie) #sim-voir-peripheriques { display: flex; align-items: center; justify-content: center; gap: 8px; }
-    #sim-voir-peripheriques:hover { background: rgba(207, 68, 0, 0.15); }
-    #sim-voir-peripheriques:focus-visible { outline: 3px solid #4fc3d9; outline-offset: 2px; }
-    :root[data-theme="light"] #sim-voir-peripheriques { color: #a33600; }
 
     /* Vue montage (montage.js) : la micro:bit enfichee dans sa carte d'extension, modules et cables autour.
        Posee sur la zone de blocs, la simulation continue derriere. */
@@ -1267,7 +1260,7 @@
     .montage-reglages-bascule[hidden] { display: none; }
     .montage-reglages-bascule:focus-visible { outline: 3px solid #4fc3d9; outline-offset: 2px; }
     #grove-panneau.montage-reglages > h4 { display: none; }
-    #grove-panneau.montage-reglages .grove-bloc:not(#grove-sec-ultrason):not(#grove-sec-joystick):not(#grove-sec-potentiometre):not(#grove-sec-bouton):not(#grove-sec-lumiere):not(#grove-sec-pir):not(#grove-sec-coeur):not(#grove-sec-pression):not(#grove-sec-cov):not(#grove-sec-gestes):not(#grove-sec-th):not(#grove-sec-co2):not(#grove-sec-couleur):not(#grove-sec-radio):not(#grove-sec-stopbit):not(#grove-sec-lampbit):not(#grove-sec-accessbit):not(#grove-sec-kitronik):not(#grove-sec-maquettes):not(#grove-sec-pergola):not(#grove-sec-portail):not(#grove-sec-porte):not(#grove-sec-iotbit) { display: none !important; }
+    #grove-panneau.montage-reglages .grove-bloc:not(#grove-sec-ultrason):not(#grove-sec-joystick):not(#grove-sec-potentiometre):not(#grove-sec-bouton):not(#grove-sec-lumiere):not(#grove-sec-pir):not(#grove-sec-pression):not(#grove-sec-cov):not(#grove-sec-gestes):not(#grove-sec-th):not(#grove-sec-co2):not(#grove-sec-couleur):not(#grove-sec-radio):not(#grove-sec-stopbit):not(#grove-sec-lampbit):not(#grove-sec-accessbit):not(#grove-sec-kitronik):not(#grove-sec-maquettes):not(#grove-sec-pergola):not(#grove-sec-portail):not(#grove-sec-porte):not(#grove-sec-iotbit) { display: none !important; }
     /* Bouton poussoir : il s'actionne dans le montage ; seule la case « maintenu enfonce » reste a regler. */
     #grove-panneau.montage-reglages #grove-bouton-appui { display: none; }
     #grove-panneau.montage-reglages.reglages-replies .grove-bloc { display: none !important; }
@@ -1436,7 +1429,6 @@
     #simulateur-console.montage-en-colonne #carte-cadre { display: none; }
     #simulateur-console.montage-en-colonne #simulateur-actions { width: 100%; flex-direction: row; flex-wrap: wrap; }
     #simulateur-console.montage-en-colonne #simulateur-actions > button { flex: 1 1 150px; width: auto; }
-    #simulateur-console.montage-en-colonne #simulateur-actions > #sim-voir-peripheriques { flex: 1 1 100%; }
     #carte-cadre.montage-carte-absente { align-items: center; }
     #carte-cadre.montage-carte-absente::after { content: "La carte est affichée dans le montage."; font-size: 13px;
         color: var(--texte-chrome); opacity: 0.8; text-align: center; }
@@ -1473,22 +1465,6 @@
        couleurs de la LED (clic sur le module). */
     .mod-encoche { fill: var(--ec-sim); }
     #menu-couleur-module { display: block; min-width: 160px; }
-    /* Loupe des ecrans du montage (dec. 2026, montage.js : installerLoupe) : bulle a bord orange au-dessus du module */
-    #montage-loupe { position: fixed; z-index: 200100; pointer-events: none; padding: 3px; background: #0b0b0b;
-        border: 3px solid #cf4400; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
-    #montage-loupe[hidden] { display: none; }
-    #montage-loupe svg { display: block; border-radius: 6px; }
-    #montage-loupe::after { content: ''; position: absolute; left: var(--fleche, 50%); bottom: -13px; transform: translateX(-50%);
-        border: 10px solid transparent; border-top-color: #cf4400; border-bottom-width: 0; }
-    #montage-loupe.dessous::after { bottom: auto; top: -13px; border-top-width: 0; border-bottom: 10px solid #cf4400; border-top-color: transparent; }
-    /* Reglage du capteur cardiaque dans le montage (dec. 2026, montage.js : reglerCoeur) */
-    #menu-couleur-module.reglage-coeur { width: 240px; padding-bottom: 10px; }
-    .reglage-coeur .reglage-ligne { display: flex; align-items: center; gap: 8px; padding: 6px 14px 0; font-size: 12px; opacity: 0.8; }
-    .reglage-coeur input[type=range] { flex: 1; min-height: 32px; accent-color: #cf4400; cursor: pointer; }
-    .reglage-coeur input[type=range]:disabled { cursor: not-allowed; opacity: 0.5; }
-    .reglage-coeur .reglage-valeur { display: block; padding: 2px 14px 6px; text-align: center; font-weight: 700; }
-    .reglage-coeur .reglage-case { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px; cursor: pointer; }
-    .reglage-coeur .reglage-case input { width: 18px; height: 18px; accent-color: #cf4400; cursor: pointer; }
     #menu-couleur-module .menu-pastille { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%;
         border: 1px solid rgba(0,0,0,.35); vertical-align: -1px; }
     .vue-boutons button { width: 32px; height: 32px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center;
@@ -1567,76 +1543,9 @@
     #piste-panneau { width: 100%; box-sizing: border-box; border-top: 1px solid var(--bordure-chrome); padding-top: 12px; }
     #piste-panneau h4 { margin: 0 0 10px 0; color: #ffb74d; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
     .maqueen-piste-barre { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }   /* menu sur sa ligne, boutons dessous */
-    /* Selecteur de piste bien visible (maquette A, dec. 2026) : libelle, icone de carte, texte 14 px, cadre orange de
-       la charte, 44 px de haut (cible tactile). Icone et chevron en images de fond : un <select> ne contient pas d'icone. */
-    .piste-select-libelle { flex: 1 1 100%; margin: 0 0 -2px; font-size: 12px; font-weight: 600; color: var(--texte-chrome); }
-    #maqueen-piste-select { flex: 1 1 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 34px 0 36px;
-        border-radius: 6px; background-color: var(--fond-saisie); color: var(--texte-saisie); border: 2px solid #cf4400;
-        font-size: 14px; cursor: pointer; -webkit-appearance: none; appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23cf4400' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z'/%3E%3Cpath d='M9 4v13M15 7v13'/%3E%3C/svg%3E"),
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23cf4400' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-        background-repeat: no-repeat, no-repeat; background-position: 11px center, right 11px center; }
-    #maqueen-piste-select:hover { border-color: #e65c00; }
-    #maqueen-piste-select:focus-visible { outline: 3px solid #ffb74d; outline-offset: 1px; }
-    /* Theme clair : l'orange pale #ffb74d du titre est trop peu contraste sur fond blanc. */
-    :root[data-theme="light"] #piste-panneau h4 { color: #b23a00; }
-    #maqueen-piste-editer, #piste-obstacles-btn, #mode-piste-btn { flex: 1; font-size: 11px; padding: 6px 8px; margin: 0; white-space: nowrap; }
-    #mode-piste-btn[aria-pressed="true"] { background: #cf4400; color: #fff; }
-    /* MODE PISTE (piste-echelle.js, maquette B dec. 2026) : la piste agrandie sur la zone de blocs, comme la vue
-       Montage ; la simulation et ses mesures restent visibles dans le panneau de droite. */
-    #mode-piste { position: absolute; inset: 10px; z-index: 76; display: flex; flex-direction: column;
-        background: var(--fond-chrome); color: var(--texte-chrome); border: 2px solid var(--bordure-chrome);
-        border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); overflow: hidden; }
-    #mode-piste[hidden] { display: none; }
-    .mode-piste-entete { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px;
-        border-bottom: 1px solid var(--bordure-chrome); }
-    .mode-piste-titres { display: flex; flex-direction: column; min-width: 0; }
-    .mode-piste-titres h3 { margin: 0; font-size: 16px; color: #ffb74d; }
-    #mode-piste-sous-titre { font-size: 12px; opacity: 0.85; }
-    .mode-piste-outils { flex: 1 1 0; min-width: 260px; }
-    #mode-piste-fermer { flex: 0 0 auto; }
-    /* Bascule « Dessus | 3D » (maquette C) : sur sa ligne dans le panneau, a cote du menu dans la fenetre. */
-    .piste-vue-choix { flex: 1 1 100%; display: flex; border: 1px solid var(--bordure-chrome); border-radius: 6px; overflow: hidden; }
-    .piste-vue-choix[hidden] { display: none; }
-    .piste-vue-choix button { flex: 1; margin: 0; border: 0; border-radius: 0; min-height: 36px; font-size: 12px; padding: 6px 10px;
-        background: #4a4a4a; color: #fff; font-weight: normal; }
-    .piste-vue-choix button:hover { background: #5e5e5e; }
-    .piste-vue-choix button[aria-pressed="true"]:hover { background: #ffc46e; }
-    .piste-vue-choix button + button { border-left: 1px solid var(--bordure-chrome); }
-    .piste-vue-choix button[aria-pressed="true"] { background: #ffb74d; color: #3a1d00; font-weight: 600; }
-    .piste-vue-choix button:focus-visible { outline: 2px solid #ffb74d; outline-offset: -2px; }
-    .mode-piste-outils .piste-vue-choix { flex: 0 0 auto; }
-    .mode-piste-outils .piste-vue-choix button { flex: 0 0 auto; min-width: 72px; }
-    .mode-piste-zone { position: relative; }
-    #piste-3d-canevas { position: absolute; inset: 0; z-index: 6; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-    #piste-3d-canevas[hidden] { display: none; }
-    #piste-3d-canevas.glisse { cursor: grabbing; }
-    #piste-3d-canevas:focus-visible { outline: 2px solid #ffb74d; outline-offset: 2px; }
-    .mode-piste-outils .maqueen-piste-barre { margin: 0; flex-wrap: wrap; }
-    .mode-piste-outils #maqueen-piste-select { flex: 1 1 240px; min-width: 200px; min-height: 36px; }
-    .mode-piste-outils .maqueen-piste-barre button { flex: 0 0 auto; min-height: 36px; }
-    .mode-piste-outils #mode-piste-btn { display: none; }   /* doublon de « Fermer » dans la fenetre */
-    #mode-piste-fermer { min-height: 44px; padding: 8px 14px; margin: 0; }
-    .mode-piste-barres { padding: 0 14px; }
-    .mode-piste-barres > * { margin-top: 8px; }
-    .mode-piste-zone { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px; }
-    .mode-piste-zone #maqueen-piste { flex: 0 0 auto; }
-    #dalles-editeur { border-top: 1px solid var(--bordure-chrome); padding: 8px 14px 10px; }
-    #dalles-editeur[hidden] { display: none; }
-    .dalles-outils { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .dalles-outils button { margin: 0; font-size: 12px; padding: 6px 10px; min-height: 36px; }
-    .dalles-outils button[aria-pressed="true"], .dalles-outils button.principal { background: #cf4400; color: #fff; }
-    #dalles-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
-    .dalle-vignette { margin: 0; padding: 2px; aspect-ratio: 1; min-width: 44px; border: 2px solid transparent; border-radius: 6px;
-        background: var(--fond-saisie); cursor: pointer; }
-    .dalle-vignette canvas { display: block; width: 100%; height: 100%; border-radius: 3px; }
-    .dalle-vignette[aria-pressed="true"] { border-color: #ffb74d; }
-    .dalle-vignette:focus-visible, .dalles-outils button:focus-visible, #mode-piste-fermer:focus-visible { outline: 2px solid #ffb74d; outline-offset: 2px; }
-    .dalles-aide { font-size: 12px; opacity: 0.85; margin: 8px 0 0; }
-    /* Edition des dalles : les robots sont caches, chaque clic pose une dalle. */
-    #maqueen-piste.edition-dalles { cursor: copy; }
-    #maqueen-piste.edition-dalles #maqueen-robot, #maqueen-piste.edition-dalles #kitrobot-robot,
-    #maqueen-piste.edition-dalles #maqueenlite-robot { visibility: hidden; }
+    #maqueen-piste-select { flex: 1 1 100%; min-width: 0; box-sizing: border-box; padding: 6px;
+        border-radius: 4px; background: var(--fond-saisie); color: var(--texte-saisie); border: 1px solid var(--bordure-chrome); font-size: 12px; }
+    #maqueen-piste-editer, #piste-obstacles-btn { flex: 1; font-size: 11px; padding: 6px 8px; margin: 0; white-space: nowrap; }
 
     #maqueen-edition-barre { display: none; margin-bottom: 8px; }
     #maqueen-edition-barre.active { display: block; }
@@ -1677,7 +1586,7 @@
        positionne en pourcentage de ces coordonnees, donc suit la mise a
        l'echelle CSS du canevas sans recalcul JS. */
     #maqueen-piste { position: relative; width: 100%; aspect-ratio: 300 / 220;
-                     border-radius: 6px; overflow: hidden; background: #f2eee5; }
+                     border-radius: 6px; overflow: hidden; background: #3aa66b; }
     #maqueen-piste-canevas { display: block; width: 100%; height: 100%; }
     /* Deplacable a la souris/au doigt : voir le pointerdown/move/up dans un.js.
        touch-action: none empeche le navigateur de faire defiler la page au
@@ -1697,13 +1606,16 @@
                      transform: translate(-50%, -50%); cursor: grab; touch-action: none; }
     #maqueen-robot:active { cursor: grabbing; }
     #maqueen-robot:hover #maqueen-robot-svg { filter: drop-shadow(0 0 1.5px rgba(255,255,255,0.75)); }
-    /* Carrosserie tracée en SVG d'après une photo du vrai Maqueen Plus V3
-       (version 18650, redessinée en déc. 2026) : carte basse « bouclier » à
-       coins avant chanfreinés, phares RGB rouges et micro:bit debout à
-       l'avant, plateau haut sur colonnes dorées (pile 18650, support du
-       capteur laser), roues à l'arrière. Les éléments dynamiques (LED,
-       capteurs de ligne, avant) restent des <div> par-dessus ; le même
-       dessin sert de texture au modèle 3D (piste-3d.js). */
+    /* Carrosserie tracée en SVG (pas en div+CSS) d'après deux photos du vrai
+       circuit imprimé Maqueen Plus V3 (dessus et dessous) : silhouette
+       "bouclier" à coins avant chanfreinés, compartiment à pile 18650,
+       liseré de circuit imprimé vert, support moteur noir central, six vis
+       dorées. Un tracé vectoriel suit le contour réel bien plus fidèlement
+       qu'un empilement de rectangles CSS — voir PROMPT_RECREATION.md pour
+       le choix (CSS repoussé au maximum d'abord, SVG ensuite sur demande
+       explicite). Les éléments dynamiques (LED, capteurs de ligne, avant)
+       restent des <div> par-dessus, inchangés : seule la carrosserie
+       statique est passée en SVG. */
     #maqueen-robot-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     #maqueen-robot .mq-sprite-del { position: absolute; bottom: 3.5px; width: 4px; height: 4px;
                                      border-radius: 50%; background: #333; transition: background 0.15s; z-index: 2; }
@@ -1786,7 +1698,7 @@
        DFRobot ROB0148-EN (carte bleue, yeux ultrasons chromés, compartiment
        piles noir, grandes roues blanches) — voir #maqueenlite-robot-svg
        ci-dessous. Mêmes 2 capteurs de ligne (gauche/droit) que Kitrobot,
-       lus de la même façon : ligne noire sur fond blanc (déc. 2026). --- */
+       mais lus en clair sur fond vert (convention Maqueen), pas en inversé. --- */
     #maqueenlite-robot { position: absolute; width: 34px; height: 32px; left: 50%; top: 50%;   /* photo, +50 % (oct. 2026) */
                           transform: translate(-50%, -50%); cursor: grab; touch-action: none; }
     #maqueenlite-robot:active { cursor: grabbing; }
@@ -1912,24 +1824,15 @@
     /* Carte moteurs DFR0548 (un.js, dessinerDfr) : une vignette par moteur pilote (motoreducteur jaune « TT » et sa
        roue qui tourne, jauge de vitesse) et par moteur pas a pas (dessin selon le modele, repere sur l'axe). */
     #dfr-moteurs, #dfr-pas, #motorbit-moteurs { display: flex; flex-wrap: wrap; gap: 6px; }
-    /* Pilote Grove (dec. 2026) : vignettes des moteurs commandes, comme la DFR0548, au lieu de la phrase d'attente. */
-    #grove-moteurs.dfr-liste { display: flex; flex-wrap: wrap; gap: 6px; background: none; padding: 0; }
     #dfr-pas { margin-top: 6px; }
     #dfr-moteurs[hidden], #dfr-pas[hidden], #motorbit-moteurs[hidden] { display: none; }
     .dfr-vignette { background: var(--fond-saisie); border-radius: 4px; padding: 6px 8px; font-size: 11px;
                     display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    #dfr-moteurs .dfr-vignette svg, #motorbit-moteurs .dfr-vignette svg, #grove-moteurs .dfr-vignette svg { width: 85px; height: 45px; }
+    #dfr-moteurs .dfr-vignette svg, #motorbit-moteurs .dfr-vignette svg { width: 85px; height: 45px; }
     #dfr-pas .dfr-vignette svg { width: 56px; height: 56px; }
     #dfr-pas .dfr-jauge { display: none; }
     .dfr-vignette.arret svg { filter: grayscale(1); opacity: 0.6; }
     .dfr-roue { transform-box: fill-box; transform-origin: center; }
-    /* Capteur cardiaque (dec. 2026) : le coeur grossit a chaque battement, au rythme choisi (--periode) ; mouvement
-       reduit demande par le systeme : le coeur reste fixe, la valeur affichee suffit. */
-    .coeur-visuel path, .mv-coeur { transform-box: fill-box; transform-origin: center; }
-    .coeur-visuel.bat path, .mv-coeur.bat { animation: coeur-bat var(--periode, 0.8s) ease-out infinite; }
-    .coeur-visuel:not(.bat) path, .mv-coeur:not(.bat) { opacity: 0.35; }
-    @keyframes coeur-bat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.28); } 30% { transform: scale(1); } }
-    @media (prefers-reduced-motion: reduce) { .coeur-visuel.bat path, .mv-coeur.bat { animation: none; } }
     .dfr-roue.tourne { animation: dfr-tourne var(--duree, 1s) linear infinite; }
     .dfr-roue.tourne.inverse { animation-direction: reverse; }
     @keyframes dfr-tourne { to { transform: rotate(360deg); } }
@@ -2699,12 +2602,17 @@
         <button id="download-btn">Télécharger .hex</button>
         <button id="download-py-btn">Télécharger .py</button>
         <button id="tb-telecharger-xml" disabled title="Non disponible dans cette version">Télécharger .xml</button>
-        <!-- « Apprendre » (dec. 2026) : rubrique alignee sur celle d'Easybloc_ts_microbit, a la demande de l'utilisateur.
-             Mode evaluation, seances et espace enseignant ne sont plus dans le menu ; exercices.js et seances.js tolerent
-             l'absence de leurs boutons (une seance diffusee par le poste du professeur est toujours rejointe d'elle-meme). -->
-        <div class="menu-titre">Apprendre</div>
-        <button id="ex-menu-btn" title="Exercices progressifs avec indices, étoiles et progression enregistrée">Exercices pas à pas</button>
-        <button id="reseau-menu-btn" title="Simulation de réseau dans l'esprit de Filius : construire un réseau, régler les adresses, suivre les paquets, MQTT et ThingSpeak avec l'IoT:bit">Simulation de réseau</button>
+        <!-- « En classe » (maquette B choisie par l'utilisateur) : exercices et evaluation (exercices.js), puis seances
+             pour groupes d'eleves (seances.js) : distribuer, rendre et ramasser des exercices par fichiers -->
+        <div class="menu-titre">En classe</div>
+        <button id="ex-menu-btn" title="Exercices progressifs avec indices, étoiles et progression enregistrée"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v5"/></svg>Exercices pas à pas</button>
+        <button id="ex-eval-menu-btn" title="Évaluation chronométrée, sans indice, avec note et rapport"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Mode évaluation</button>
+        <button id="reseau-menu-btn" title="Simulation de réseau dans l'esprit de Filius : construire un réseau, régler les adresses, suivre les paquets, MQTT et ThingSpeak avec l'IoT:bit"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-2h14v2"/></svg>Simulation de réseau</button>
+        <button id="seance-rejoindre-btn" hidden title="Rejoindre la séance diffusée par le poste du professeur (mode classe)"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>Rejoindre la séance de la classe</button>
+        <button id="seance-ouvrir-btn" title="Ouvrir le fichier de séance donné par le professeur"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Ouvrir une séance…</button>
+        <button id="seance-rendre-btn" disabled title="Télécharger son travail pour le déposer sur l'ENT"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Rendre mon travail</button>
+        <button id="seance-quitter-btn" hidden>Quitter la séance</button>
+        <button id="seance-enseignant-btn" title="Préparer une séance, ramasser les travaux des élèves"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M14 4h8v9h-6"/></svg>Espace enseignant…</button>
         <!-- Multi-editeur radio (multi.html) : deux editeurs cote a cote, leurs simulations communiquent par radio -->
         <div class="menu-titre">Radio</div>
         <button id="multi-editeur-btn" title="Ouvre deux éditeurs côte à côte dans un nouvel onglet : les deux cartes simulées communiquent par radio">Multi-éditeur radio (2 cartes)</button>
@@ -2811,7 +2719,7 @@
         <button id="proposition-radio-reactiver" title="La proposition d'ouvrir le multi-éditeur radio reviendra au prochain bloc Radio glissé">Réactiver la proposition du multi-éditeur</button>
         <!-- Numero de version : en dernier dans le menu Aide (texte de #copyright-toolbar, a tenir
              identique a app.py, app.spec et version_info.txt). Simple mention, pas un bouton. -->
-        <div class="menu-version">Version <span id="copyright-toolbar">V1.0</span></div>
+        <div class="menu-version">Version <span id="copyright-toolbar">V2.0E</span></div>
       </div>
     </div>
     <!-- 20. Langue (comme le modele R4) : drapeau SVG a droite du menu Aide ; menu Francais / English (langue.js) -->
@@ -2869,11 +2777,11 @@
       <div id="sim-barre">
         <h3>Simulateur visuel <span id="mb-version-tag">V2</span></h3>
         <div id="sim-affichage" class="tb-dropdown menu-deroulant sim-menu">
-          <button type="button" class="menu-btn sim-btn" title="Afficher la simulation, les périphériques, ou les deux"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 13h18"/></svg><span class="sim-lib">Affichage</span> ▾</button>
+          <button type="button" class="menu-btn sim-btn" title="Afficher la simulation, le tableau des modules, ou les deux"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 13h18"/></svg><span class="sim-lib">Affichage</span> ▾</button>
           <div class="tb-dropdown-menu menu-panneau">
-            <button type="button" data-vue="simulation">Simulation seule</button>
-            <button type="button" data-vue="tableau">Périphériques seuls</button>
-            <button type="button" data-vue="deux">Simulation et périphériques</button>
+            <button type="button" data-vue="simulation">Simulation</button>
+            <button type="button" data-vue="tableau">Tableau</button>
+            <button type="button" data-vue="deux">Les deux</button>
           </div>
         </div>
         <div id="sim-carte" class="tb-dropdown menu-deroulant sim-menu" hidden>
@@ -2974,8 +2882,6 @@
       <button id="run-sim">▶ Lancer la simulation</button>
       <button id="btn-reset">⟲ Réinitialiser la simulation</button>
       <button id="btn-montage" hidden aria-expanded="false" aria-controls="montage-panneau"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>Voir le montage</button>
-      <!-- Affichage « Simulation seule » (dec. 2026) : « Peripheriques » est masque ; ce bouton le rend en un clic (bandeau.js). -->
-      <button type="button" id="sim-voir-peripheriques"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg> Afficher les périphériques</button>
       </div>
       </div>
 
@@ -3060,15 +2966,6 @@
             <circle class="module-led" cx="88" cy="76" r="4"/>
           </svg>
           <label class="grove-case"><input type="checkbox" id="grove-pir"> mouvement détecté</label>
-        </div>
-
-        <!-- Capteur cardiaque Grove a pince d'oreille (dec. 2026, un.js : rythmeCoeurSimule) : rythme du curseur ; sans la
-             pince, aucun battement (le bloc « frequence cardiaque » donne 0). Le coeur bat au rythme choisi. -->
-        <div class="grove-bloc" id="grove-sec-coeur">
-          <span class="grove-titre">Capteur cardiaque</span>
-          <div class="mesure-ligne"><svg class="mesure-module coeur-visuel" id="grove-coeur-visuel" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.9 1.3 5.4 3.2 1.5-1.9 3.2-3.2 5.4-3.2 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#e53935"/></svg><span class="mesure-lecture"><b id="grove-coeur-val" aria-live="polite">75 battements/min</b></span></div>
-          <input type="range" id="grove-coeur" min="40" max="180" value="75" aria-label="Fréquence cardiaque (40 à 180 battements/min)">
-          <label class="grove-case"><input type="checkbox" id="grove-coeur-pince" checked> pince sur l'oreille</label>
         </div>
 
         <div class="grove-bloc" id="grove-sec-buzzer">
@@ -3361,17 +3258,9 @@
       <div id="piste-panneau">
         <h4 id="piste-titre">Piste</h4>
         <div class="maqueen-piste-barre">
-          <label class="piste-select-libelle" for="maqueen-piste-select">Piste</label>
           <select id="maqueen-piste-select" title="Choisir la piste"></select>
           <button id="maqueen-piste-editer" class="btn-vue" title="Créer ou modifier une piste personnalisée"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Éditer la piste</button>
           <button id="piste-obstacles-btn" class="btn-vue" title="Poser des obstacles sur la piste pour tester le capteur de distance"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18"/><path d="M3 14h18"/><path d="M9 4v5"/><path d="M15 9v5"/><path d="M9 14v6"/></svg>Obstacles</button>
-          <button id="mode-piste-btn" class="btn-vue" aria-pressed="false" title="Agrandir la piste sur la zone de blocs (pistes à l'échelle, dalles)"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg><span class="mode-piste-libelle">Mode piste</span></button>
-          <!-- Vue de la piste (maquette C, dec. 2026) : dessus ou 3D, dans le panneau comme dans la fenetre « Mode piste ».
-               Seulement sur les pistes a l'echelle (piste-echelle.js, majBouton3D). -->
-          <div id="piste-vue-choix" class="piste-vue-choix" role="group" aria-label="Vue de la piste" hidden>
-            <button type="button" data-vue="dessus" aria-pressed="true" title="Vue de dessus : déplacer le robot, poser des obstacles, éditer la piste">Dessus</button>
-            <button type="button" data-vue="3d" aria-pressed="false" title="Voir la piste et le robot en 3D (étages, rampes, bascule). Glisser pour tourner, molette pour zoomer.">3D</button>
-          </div>
         </div>
         <!-- Obstacles (un.js, OBSTACLES DE LA PISTE) : mesures par le capteur de distance du robot actif, qui
              s'arrete a leur contact. Les bords de la piste ne comptent pas comme des murs. -->
@@ -3391,7 +3280,7 @@
           </div>
         </div>
         <label class="grove-titre" for="maqueen-largeur-piste" style="display:block; margin-bottom:8px;">
-          Largeur de la ligne (<span id="maqueen-largeur-piste-unite">px</span>) : <b id="maqueen-largeur-piste-val">26</b></label>
+          Largeur de la piste (px) : <b id="maqueen-largeur-piste-val">26</b></label>
         <input type="range" id="maqueen-largeur-piste" min="8" max="40" value="26" style="margin-bottom:8px;">
         <label class="grove-titre" for="maqueen-echelle-robot" style="display:block; margin-bottom:8px;">
           Échelle du robot : <b id="maqueen-echelle-robot-val">×1</b></label>
@@ -3417,37 +3306,39 @@
           <div class="piste-drapeau piste-drapeau-arrivee"><span class="piste-drapeau-etiquette">Arrivée</span></div>
           <div id="maqueen-robot">
             <svg id="maqueen-robot-svg" viewBox="0 -1 115 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <!-- Maqueen Plus V3 vu de dessus (dec. 2026), redessine d'apres une photo du vrai robot (version 18650) :
-                   carte basse noire chanfreinee, phares RGB rouges et micro:bit debout A L'AVANT, plateau haut sur
-                   colonnes dorees portant la pile 18650 et le support metallique du capteur laser matriciel, roues
-                   A L'ARRIERE. Dessine avant en haut puis tourne : l'avant du robot est a DROITE (cap 0). Les LED,
-                   l'avant et les capteurs de ligne restent les <div> dynamiques poses par-dessus (un.js).
-                   Ce dessin sert aussi de texture au modele 3D (piste-3d.js, creerMaqueenPlus). -->
+              <!-- Maqueen Plus V3 vu de dessus (oct. 2026), dessine d'apres les photos du wiki DFRobot (guide
+                   « Getting Started », MBT0050) : carte noire chanfreinee, trous de fixation dores, grandes
+                   roues, pile 18650, capteurs de ligne L2..R2 a l'avant, micro:bit enfichee a l'arriere.
+                   Dessine avant en haut puis tourne : l'avant du robot est a DROITE (cap 0). Les LED, l'avant et
+                   les capteurs de ligne restent les <div> dynamiques poses par-dessus (un.js). -->
               <defs>
                 <linearGradient id="mqg-pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2124"/><stop offset="1" stop-color="#121315"/></linearGradient>
-                <linearGradient id="mqg-pont" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26292d"/><stop offset="1" stop-color="#17181b"/></linearGradient>
+                <linearGradient id="mqg-jante" x1="0" x2="1"><stop offset="0" stop-color="#7c8289"/><stop offset=".5" stop-color="#c9ced4"/><stop offset="1" stop-color="#7c8289"/></linearGradient>
                 <linearGradient id="mqg-pile" x1="0" x2="1"><stop offset="0" stop-color="#11284d"/><stop offset=".5" stop-color="#1d3f78"/><stop offset="1" stop-color="#11284d"/></linearGradient>
-                <radialGradient id="mqg-phare" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ff8a80"/><stop offset=".6" stop-color="#d32f2f"/><stop offset="1" stop-color="#7f1010"/></radialGradient>
               </defs>
               <g transform="translate(114,0) rotate(90)">
-                <rect x="0" y="62" width="14" height="50" rx="6" fill="#141414"/><rect x="86" y="62" width="14" height="50" rx="6" fill="#141414"/><path d="M1.5 66.0 L7.5 68.4 L13.5 66.0" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 66.0 L92.5 68.4 L98.5 66.0" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 71.2 L7.5 73.6 L13.5 71.2" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 71.2 L92.5 73.6 L98.5 71.2" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 76.4 L7.5 78.8 L13.5 76.4" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 76.4 L92.5 78.8 L98.5 76.4" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 81.6 L7.5 84.0 L13.5 81.6" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 81.6 L92.5 84.0 L98.5 81.6" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 86.8 L7.5 89.2 L13.5 86.8" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 86.8 L92.5 89.2 L98.5 86.8" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 92.0 L7.5 94.4 L13.5 92.0" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 92.0 L92.5 94.4 L98.5 92.0" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 97.2 L7.5 99.6 L13.5 97.2" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 97.2 L92.5 99.6 L98.5 97.2" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 102.4 L7.5 104.8 L13.5 102.4" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 102.4 L92.5 104.8 L98.5 102.4" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 107.6 L7.5 110.0 L13.5 107.6" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 107.6 L92.5 110.0 L98.5 107.6" stroke="#383838" stroke-width="1.3" fill="none"/>
-                <rect x="13" y="70" width="3.5" height="34" rx="1.5" fill="#f2f2f0"/><rect x="83.5" y="70" width="3.5" height="34" rx="1.5" fill="#f2f2f0"/>
-                <path d="M18,1 H82 L98,17 V56 H86 V106 Q86,113 79,113 H21 Q14,113 14,106 V56 H2 V17 Z" fill="url(#mqg-pcb)" stroke="#3a3d42" stroke-width=".8"/>
-                <circle cx="10" cy="12" r="2.6" fill="#c9a04a"/><circle cx="10" cy="12" r="1.3" fill="#151515"/><circle cx="90" cy="12" r="2.6" fill="#c9a04a"/><circle cx="90" cy="12" r="1.3" fill="#151515"/><circle cx="22" cy="6" r="2.6" fill="#c9a04a"/><circle cx="22" cy="6" r="1.3" fill="#151515"/><circle cx="78" cy="6" r="2.6" fill="#c9a04a"/><circle cx="78" cy="6" r="1.3" fill="#151515"/><circle cx="50" cy="5.5" r="2.6" fill="#c9a04a"/><circle cx="50" cy="5.5" r="1.3" fill="#151515"/><circle cx="8" cy="32" r="2.6" fill="#c9a04a"/><circle cx="8" cy="32" r="1.3" fill="#151515"/><circle cx="92" cy="32" r="2.6" fill="#c9a04a"/><circle cx="92" cy="32" r="1.3" fill="#151515"/><circle cx="8" cy="50" r="2.6" fill="#c9a04a"/><circle cx="8" cy="50" r="1.3" fill="#151515"/><circle cx="92" cy="50" r="2.6" fill="#c9a04a"/><circle cx="92" cy="50" r="1.3" fill="#151515"/>
+                <rect x="0" y="38" width="15" height="56" rx="6" fill="#141414"/><rect x="85" y="38" width="15" height="56" rx="6" fill="#141414"/><path d="M1.5 42.0 L7.5 44.4 L13.5 42.0" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 42.0 L92.5 44.4 L98.5 42.0" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 47.2 L7.5 49.6 L13.5 47.2" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 47.2 L92.5 49.6 L98.5 47.2" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 52.4 L7.5 54.8 L13.5 52.4" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 52.4 L92.5 54.8 L98.5 52.4" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 57.6 L7.5 60.0 L13.5 57.6" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 57.6 L92.5 60.0 L98.5 57.6" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 62.8 L7.5 65.2 L13.5 62.8" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 62.8 L92.5 65.2 L98.5 62.8" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 68.0 L7.5 70.4 L13.5 68.0" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 68.0 L92.5 70.4 L98.5 68.0" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 73.2 L7.5 75.6 L13.5 73.2" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 73.2 L92.5 75.6 L98.5 73.2" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 78.4 L7.5 80.8 L13.5 78.4" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 78.4 L92.5 80.8 L98.5 78.4" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 83.6 L7.5 86.0 L13.5 83.6" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 83.6 L92.5 86.0 L98.5 83.6" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M1.5 88.8 L7.5 91.2 L13.5 88.8" stroke="#383838" stroke-width="1.3" fill="none"/><path d="M86.5 88.8 L92.5 91.2 L98.5 88.8" stroke="#383838" stroke-width="1.3" fill="none"/>
+                <rect x="13.5" y="42" width="4" height="48" rx="1.5" fill="url(#mqg-jante)"/><rect x="82.5" y="42" width="4" height="48" rx="1.5" fill="url(#mqg-jante)"/>
+                <path d="M18,1 H82 L98,17 V36 H84 V96 H98 V106 Q98,113 91,113 H9 Q2,113 2,106 V96 H16 V36 H2 V17 Z" fill="url(#mqg-pcb)" stroke="#3a3d42" stroke-width=".8"/>
+                <circle cx="10" cy="12" r="2.6" fill="#c9a04a"/><circle cx="10" cy="12" r="1.3" fill="#151515"/><circle cx="90" cy="12" r="2.6" fill="#c9a04a"/><circle cx="90" cy="12" r="1.3" fill="#151515"/><circle cx="22" cy="6" r="2.6" fill="#c9a04a"/><circle cx="22" cy="6" r="1.3" fill="#151515"/><circle cx="78" cy="6" r="2.6" fill="#c9a04a"/><circle cx="78" cy="6" r="1.3" fill="#151515"/><circle cx="50" cy="5.5" r="2.6" fill="#c9a04a"/><circle cx="50" cy="5.5" r="1.3" fill="#151515"/><circle cx="8" cy="30" r="2.6" fill="#c9a04a"/><circle cx="8" cy="30" r="1.3" fill="#151515"/><circle cx="92" cy="30" r="2.6" fill="#c9a04a"/><circle cx="92" cy="30" r="1.3" fill="#151515"/><circle cx="8" cy="104" r="2.6" fill="#c9a04a"/><circle cx="8" cy="104" r="1.3" fill="#151515"/><circle cx="92" cy="104" r="2.6" fill="#c9a04a"/><circle cx="92" cy="104" r="1.3" fill="#151515"/><circle cx="22" cy="110" r="2.6" fill="#c9a04a"/><circle cx="22" cy="110" r="1.3" fill="#151515"/><circle cx="78" cy="110" r="2.6" fill="#c9a04a"/><circle cx="78" cy="110" r="1.3" fill="#151515"/>
+                <rect x="42" y="2.5" width="16" height="5" rx="1" fill="#f1f1ee"/><rect x="44" y="3.6" width="2" height="2.6" fill="#999"/><rect x="47.5" y="3.6" width="2" height="2.6" fill="#999"/><rect x="51" y="3.6" width="2" height="2.6" fill="#999"/><rect x="54.5" y="3.6" width="2" height="2.6" fill="#999"/>
                 <rect x="27.0" y="12.5" width="4.4" height="3" rx=".6" fill="#2b2b2b" stroke="#555" stroke-width=".3"/><text x="29.2" y="19.6" font-size="2.6" fill="#e8e8e8" text-anchor="middle" font-family="Arial,sans-serif">L2</text><rect x="37.5" y="12.5" width="4.4" height="3" rx=".6" fill="#2b2b2b" stroke="#555" stroke-width=".3"/><text x="39.7" y="19.6" font-size="2.6" fill="#e8e8e8" text-anchor="middle" font-family="Arial,sans-serif">L1</text><rect x="48.0" y="12.5" width="4.4" height="3" rx=".6" fill="#2b2b2b" stroke="#555" stroke-width=".3"/><text x="50.2" y="19.6" font-size="2.6" fill="#e8e8e8" text-anchor="middle" font-family="Arial,sans-serif">M</text><rect x="58.5" y="12.5" width="4.4" height="3" rx=".6" fill="#2b2b2b" stroke="#555" stroke-width=".3"/><text x="60.7" y="19.6" font-size="2.6" fill="#e8e8e8" text-anchor="middle" font-family="Arial,sans-serif">R1</text><rect x="69.0" y="12.5" width="4.4" height="3" rx=".6" fill="#2b2b2b" stroke="#555" stroke-width=".3"/><text x="71.2" y="19.6" font-size="2.6" fill="#e8e8e8" text-anchor="middle" font-family="Arial,sans-serif">R2</text>
-                <circle cx="15.3" cy="23.6" r="4.6" fill="url(#mqg-phare)" stroke="#5a0d0d" stroke-width=".4"/><circle cx="84.7" cy="23.6" r="4.6" fill="url(#mqg-phare)" stroke="#5a0d0d" stroke-width=".4"/>
-                <rect x="20" y="25" width="60" height="7" rx="1" fill="#0b0b0c"/><rect x="21.5" y="27.6" width="57" height="2.2" rx=".4" fill="#2a2d31"/><rect x="22.0" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="24.4" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="26.8" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="29.2" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="31.6" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="34.0" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="36.4" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="38.8" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="41.2" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="43.6" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="46.0" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="48.4" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="50.8" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="53.2" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="55.6" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="58.0" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="60.4" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="62.8" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="65.2" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="67.6" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="70.0" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="72.4" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="74.8" y="27.2" width="1.1" height="1.4" fill="#d4af37"/><rect x="77.2" y="27.2" width="1.1" height="1.4" fill="#d4af37"/>
-                <rect x="14" y="35" width="72" height="75" rx="3" fill="url(#mqg-pont)" stroke="#3a3d42" stroke-width=".8"/>
-                <circle cx="18.5" cy="39.5" r="2.6" fill="#c9a04a"/><circle cx="18.5" cy="39.5" r="1.3" fill="#151515"/><circle cx="81.5" cy="39.5" r="2.6" fill="#c9a04a"/><circle cx="81.5" cy="39.5" r="1.3" fill="#151515"/><circle cx="18.5" cy="105.5" r="2.6" fill="#c9a04a"/><circle cx="18.5" cy="105.5" r="1.3" fill="#151515"/><circle cx="81.5" cy="105.5" r="2.6" fill="#c9a04a"/><circle cx="81.5" cy="105.5" r="1.3" fill="#151515"/>
-                <rect x="30" y="36.5" width="40" height="3.6" rx=".8" fill="#b9bec4"/><rect x="34" y="33.6" width="32" height="2.8" rx=".5" fill="#101113"/>
-                <circle cx="28" cy="38.3" r="2.4" fill="#d5d9de" stroke="#8a9097" stroke-width=".4"/><circle cx="72" cy="38.3" r="2.4" fill="#d5d9de" stroke="#8a9097" stroke-width=".4"/>
-                <text x="50" y="46.5" font-size="4.2" fill="#f0f0f0" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">Maqueen Plus V3</text>
-                <text x="50" y="51" font-size="2.6" fill="#ff7a1a" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">DFROBOT</text>
-                <rect x="37" y="54" width="26" height="51" rx="2.5" fill="#0d0d0d" stroke="#2c2c2c" stroke-width=".8"/>
-                <rect x="39.5" y="57" width="21" height="45" rx="5" fill="url(#mqg-pile)"/>
-                <rect x="39.5" y="57" width="21" height="4.5" rx="2" fill="#c9ced4"/>
-                <text x="50" y="79" font-size="4.2" fill="#ffffff" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">18650</text>
-                <text x="50" y="96" font-size="5" fill="#ffffff" text-anchor="middle" font-family="Arial,sans-serif">+</text>
+                <rect x="13" y="20" width="4.6" height="4.6" fill="#f4f4f2" stroke="#999" stroke-width=".3"/><rect x="82.4" y="20" width="4.6" height="4.6" fill="#f4f4f2" stroke="#999" stroke-width=".3"/>
+                <rect x="70" y="16" width="9.2" height="9.2" fill="#f7f7f5"/><rect x="70.6" y="17.9" width="1.3" height="1.3" fill="#222"/><rect x="71.9" y="17.9" width="1.3" height="1.3" fill="#222"/><rect x="74.5" y="17.9" width="1.3" height="1.3" fill="#222"/><rect x="75.8" y="17.9" width="1.3" height="1.3" fill="#222"/><rect x="70.6" y="19.2" width="1.3" height="1.3" fill="#222"/><rect x="71.9" y="19.2" width="1.3" height="1.3" fill="#222"/><rect x="74.5" y="19.2" width="1.3" height="1.3" fill="#222"/><rect x="75.8" y="19.2" width="1.3" height="1.3" fill="#222"/><rect x="70.6" y="21.8" width="1.3" height="1.3" fill="#222"/><rect x="71.9" y="21.8" width="1.3" height="1.3" fill="#222"/><rect x="74.5" y="21.8" width="1.3" height="1.3" fill="#222"/><rect x="75.8" y="21.8" width="1.3" height="1.3" fill="#222"/><rect x="70.6" y="23.1" width="1.3" height="1.3" fill="#222"/><rect x="71.9" y="23.1" width="1.3" height="1.3" fill="#222"/><rect x="74.5" y="23.1" width="1.3" height="1.3" fill="#222"/><rect x="75.8" y="23.1" width="1.3" height="1.3" fill="#222"/>
+                <text x="50" y="30" font-size="4.2" fill="#f0f0f0" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">Maqueen Plus V3</text>
+                <text x="50" y="35" font-size="2.6" fill="#ff7a1a" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">DFROBOT</text>
+                <rect x="29" y="40" width="42" height="52" rx="3" fill="#0d0d0d" stroke="#2c2c2c" stroke-width=".8"/>
+                <rect x="32" y="43" width="36" height="46" rx="5" fill="url(#mqg-pile)"/>
+                <rect x="32" y="43" width="36" height="5" rx="2" fill="#c9ced4"/><rect x="45" y="41.8" width="10" height="2" rx="1" fill="#9aa0a6"/>
+                <text x="50" y="63" font-size="5" fill="#ffffff" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">18650</text>
+                <text x="50" y="69.5" font-size="2.8" fill="#cfe0ff" text-anchor="middle" font-family="Arial,sans-serif">Li-ion 3,7 V</text>
+                <text x="50" y="85" font-size="6" fill="#ffffff" text-anchor="middle" font-family="Arial,sans-serif">+</text>
+                <rect x="18.5" y="66" width="6" height="8" rx="1.5" fill="#b8bec5" stroke="#7a8088" stroke-width=".4"/>
+                <rect x="18.5" y="78" width="7" height="3.6" rx=".6" fill="#2a2a2a"/><rect x="19.2" y="78.6" width="3" height="2.4" fill="#e9ecef"/>
+                <g fill="#c62828"><rect x="76" y="62" width="2.6" height="2.6"/><rect x="76" y="65.4" width="2.6" height="2.6"/><rect x="76" y="68.8" width="2.6" height="2.6"/></g>
+                <g fill="#1c7ed6"><rect x="79.6" y="62" width="2.6" height="2.6"/><rect x="79.6" y="65.4" width="2.6" height="2.6"/><rect x="79.6" y="68.8" width="2.6" height="2.6"/></g>
+                <rect x="23.5" y="98" width="53" height="9" rx="1.2" fill="#262626" stroke="#3a3a3a" stroke-width=".5"/>
+                <rect x="24.5" y="100" width="51" height="3" fill="#0a0a0a"/><rect x="25.5" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="27.7" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="29.9" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="32.1" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="34.3" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="36.5" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="38.7" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="40.9" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="43.1" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="45.3" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="47.5" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="49.7" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="51.9" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="54.1" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="56.3" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="58.5" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="60.7" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="62.9" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="65.1" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="67.3" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="69.5" y="103.2" width="1.2" height="2.6" fill="#d4af37"/><rect x="71.7" y="103.2" width="1.2" height="2.6" fill="#d4af37"/>
               </g>
             </svg>
             <div class="mq-sprite-del" id="maqueen-sprite-del-1"></div>
@@ -3813,8 +3704,6 @@
   <script src="porte-3d.js"></script>
   <script src="maquettes-3d.js"></script>
   <script src="kitronik-3d.js"></script>
-  <script src="piste-echelle.js"></script>
-  <script src="piste-3d.js"></script>
   <script type="module" src="un.js"></script>
   <script type="module" src="ia.js"></script>
   <script type="module" src="ia-son-immediat.js"></script>
@@ -4333,15 +4222,6 @@
         v = int(window.simu_groveEntree('lumiere'))
         return round(v * 100 / 1023) if unite == "pourcent" else v
     def _grove_pir(broche): return bool(window.simu_groveEntree('pir'))
-    # Capteur cardiaque (dec. 2026) : la mesure dure 5 battements au rythme du curseur ; sans la pince, 2 s puis 0.
-    def _grove_coeur_bpm(broche):
-        bpm = int(window.simu_groveEntree('coeur_bpm'))
-        if bpm <= 0:
-            sleep(2000)
-            return 0
-        sleep(int(5 * 60000 / bpm))
-        return bpm
-    def _grove_coeur_battement(broche): return bool(window.simu_groveEntree('coeur'))
     def _grove_buzzer(broche, etat): window.simu_groveSortie('buzzer', broche.id_pin, 1 if etat else 0)
     def _grove_buzzer_bip(broche, duree):
         window.simu_groveSortie('buzzer', broche.id_pin, 1)
@@ -4989,7 +4869,6 @@
             '_grove_potentiometre': _grove_potentiometre,
             '_grove_bouton': _grove_bouton, '_grove_bouton_front': _grove_bouton_front,
             '_grove_lumiere': _grove_lumiere, '_grove_pir': _grove_pir,
-            '_grove_coeur_bpm': _grove_coeur_bpm, '_grove_coeur_battement': _grove_coeur_battement,
             '_grove_buzzer': _grove_buzzer, '_grove_buzzer_bip': _grove_buzzer_bip, '_grove_relais': _grove_relais,
             '_lampbit_lampe': _lampbit_lampe, '_lampbit_lumiere': _lampbit_lumiere,
             '_iot_etat': _iot_etat, '_iot_wifi': _iot_wifi, '_iot_thingspeak': _iot_thingspeak, '_iot_mqtt': _iot_mqtt,

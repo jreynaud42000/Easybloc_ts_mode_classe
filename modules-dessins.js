@@ -1271,7 +1271,7 @@ function priseDroite(X, Y, k, x0, y0, x1, y1, broches, bx) {
     gauche (GND VCC SDA SCL de haut en bas), adresses serigraphiees (ADDR1 0XC4, ADDR2 0XC0), deux condensateurs
     tantale, self « 220 », colonnes de resistances avec les LED CH1_FAULT et CH2_FAULT, les deux puces DRV8830, LED
     FW et BW de chaque voie, prises moteur CH1 et CH2 a droite. Oreilles et encoches comme le BMP280 (photo). */
-function dessinCartePilote(x, y) {
+function dessinPiloteMoteurs(x, y) {
     const k = K_MODULE, X = v => x + v * k, Y = v => y + v * k;
     const T = (tx, ty, t, taille, ancre, rot) => serigraphie(X, Y, k, tx, ty, t, taille, ancre, rot);
     const rect = (x0, y0, x1, y1, attr) => `<rect x="${X(x0)}" y="${Y(y0)}" width="${(x1 - x0) * k}" height="${(y1 - y0) * k}" ${attr}/>`;
@@ -1319,63 +1319,6 @@ function dessinCartePilote(x, y) {
     s.push(priseDroite(X, Y, k, 35.5, 1.4, 39.8, 7.9, [3.9, 5.5], 37.4), priseDroite(X, Y, k, 35.5, 11.6, 39.8, 18.2, [13.9, 15.5], 37.4),
            T(37.6, 8.9, 'CH1', 0.9, 'middle'), T(37.6, 10.7, 'CH2', 0.9, 'middle'));
     return s.join('\n');
-}
-
-/** Motoreducteurs branches sur le pilote (dec. 2026, demande de l'utilisateur) : un par canal utilise (CH1 en haut, CH2
-    en bas), a droite du circuit, a la moitie de l'echelle (81 x 46 du dessin de un.js -> 40,5 x 23 mm, meme taille que le
-    moteur de la DFR0548 dans le montage). Dessin retourne : cosses vers le circuit, roue a l'exterieur. Fil rouge sur la
-    premiere broche de la prise du canal, fil noir sur la seconde. Sans canal utilise, le circuit seul (40 x 20 mm). */
-export function geometriePilote(sorties) {
-    const ch = [1, 2].filter(n => (sorties || []).includes(n));
-    const s = 0.5, wm = 81 * s, hm = 46 * s, ecart = 3, hMot = ch.length ? ch.length * hm + (ch.length - 1) * ecart : 0;
-    const hauteur = Math.max(20, hMot), mx = 50;
-    return { ch, s, wm, hm, mx, oy: (hauteur - 20) / 2, hauteur, largeur: ch.length ? mx + wm : 40,
-             moteurs: ch.map((n, i) => ({ n, y: (hauteur - hMot) / 2 + i * (hm + ecart) })) };
-}
-function dessinPiloteMoteurs(x, y, sorties) {
-    const k = K_MODULE, g = geometriePilote(sorties), svg = window.dessinsMoteursDfr && window.dessinsMoteursDfr.tt;
-    const s = [dessinCartePilote(x, y + g.oy * k)];
-    if (!svg) return s.join('\n');
-    g.moteurs.forEach(mo => {
-        const W = 81 * g.s * k, H = 46 * g.s * k, X0 = x + g.mx * k, Y0 = y + mo.y * k;
-        // Moteur retourne (scale -1) : sa roue tourne a l'envers a l'ecran, montage.js (LECTEURS.pilote) le compense.
-        s.push(`<g class="mv-moteur-cc" data-canal="${mo.n}" transform="translate(${X0 + W} ${Y0}) scale(-1 1)">` +
-               svg.replace('<svg ', `<svg x="0" y="0" width="${W}" height="${H}" `) + '</g>');
-        // Fils : de la prise du canal (bord droit du circuit) au bout de chaque cosse (u = 78,6 ; v = 15 et 29 du dessin)
-        const broches = mo.n === 1 ? [3.9, 5.5] : [13.9, 15.5];
-        [['#d63031', 15], ['#1b1b1b', 29]].forEach(([c, v], i) => {
-            const sx = x + 39.8 * k, sy = y + (g.oy + broches[i]) * k;
-            const ex = X0 + W - 79.6 * g.s * k, ey = Y0 + (v + 1) * g.s * k, d = (ex - sx) / 2;
-            s.push(`<path d="M ${sx} ${sy} C ${sx + d} ${sy} ${ex - d} ${ey} ${ex} ${ey}" fill="none" stroke="${c}" stroke-width="${0.7 * k}" stroke-linecap="round"/>`);
-        });
-    });
-    return s.join('\n');
-}
-
-/** Capteur cardiaque Grove a pince d'oreille (Seeed, dessine d'apres la photo du kit, dec. 2026) : boitier plastique
-    beige ferme (environ 46 x 24 mm), cable Grove qui sort a gauche par un passe-fil noir, prise jack a droite et cable de
-    la pince d'oreille noire (capteur rond). Un coeur rouge (.mv-coeur) sur le couvercle bat au rythme simule (montage.js). */
-function dessinCoeur(x, y) {
-    const k = K_MODULE, X = v => x + v * k, Y = v => y + v * k;
-    const rect = (x0, y0, x1, y1, attr) => `<rect x="${X(x0)}" y="${Y(y0)}" width="${(x1 - x0) * k}" height="${(y1 - y0) * k}" ${attr}/>`;
-    return [
-        // Cable de la pince (derriere), du jack a la pince
-        `<path d="M ${X(49.5)} ${Y(14)} C ${X(54)} ${Y(14)} ${X(54)} ${Y(23)} ${X(58.5)} ${Y(21.5)}" fill="none" stroke="#1b1b1b" stroke-width="${1.2 * k}" stroke-linecap="round"/>`,
-        // Passe-fil du cable Grove (gauche) et prise jack (droite)
-        rect(-2.2, 11.2, 0.6, 16.8, `rx="${0.8 * k}" fill="#1f1f1f" stroke="#000" stroke-width="0.8"`),
-        rect(45.4, 12.2, 49.8, 15.8, `rx="${0.6 * k}" fill="#262626" stroke="#000" stroke-width="0.8"`),
-        // Boitier beige : fond, couvercle legerement plus clair, reflet
-        rect(0, 2, 46, 26, `rx="${3.2 * k}" fill="#ddd6c6" stroke="#a79f8c" stroke-width="1.2"`),
-        rect(1.6, 3.6, 44.4, 24.4, `rx="${2.4 * k}" fill="#ebe5d6" stroke="#cfc7b4" stroke-width="0.8"`),
-        rect(4, 4.8, 42, 6.2, `rx="${0.7 * k}" fill="#ffffff" fill-opacity="0.45"`),
-        // Coeur rouge sur le couvercle (il bat au rythme simule)
-        `<g transform="translate(${X(17)} ${Y(8.5)}) scale(${0.5 * k})"><path class="mv-coeur" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.9 1.3 5.4 3.2 1.5-1.9 3.2-3.2 5.4-3.2 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#e53935"/></g>`,
-        // Pince d'oreille : corps noir arrondi, ressort, capteur rond
-        rect(57.5, 7, 71, 23, `rx="${5.5 * k}" fill="#1e1e1e" stroke="#000" stroke-width="1"`),
-        rect(58.8, 13.2, 69.8, 14.8, `rx="${0.6 * k}" fill="#5a5a5a"`),
-        `<circle cx="${X(64.2)}" cy="${Y(15)}" r="${4.6 * k}" fill="#2b2b2b" stroke="#4a4a4a" stroke-width="1.2"/>`,
-        `<circle cx="${X(64.2)}" cy="${Y(15)}" r="${2.2 * k}" fill="#3a3a3a"/>`,
-    ].join('\n');
 }
 
 /** Capteur de couleur Grove Color Sensor V3.0 (VEML6040, I2C 0x10 ; absent du modele, dessine d'apres la photo de face
@@ -1829,10 +1772,6 @@ export const DESSINS_MODULES = {
     lumiere: { largeur: 20, hauteur: 20, connecteur: { x: 1.0, y: 9.25, sens: 'gauche', contacts: [12.8, 11.1, 9.5, 7.9] },
            dessin: (x, y) => dessinLumiere(x, y) },
     // Prise couchee au bord droit : GND VCC NC SIG de haut en bas (comme la photo)
-    // Capteur cardiaque a pince d'oreille : cable Grove a gauche, par le passe-fil (3 fils : SIG, VCC, GND)
-    // rythme : un clic sur le module ouvre le reglage du rythme (montage.js, reglerCoeur)
-    coeur: { largeur: 72, hauteur: 28, deborde: 2.4, rythme: true, connecteur: { x: -2.2, y: 14, sens: 'gauche', contacts: [15.9, 14.7, 13.3, 12.1] },
-           dessin: (x, y) => dessinCoeur(x, y) },
     pir: { largeur: 40, hauteur: 20, deborde: 2.5, connecteur: { x: 40.0, y: 9.8, sens: 'droite', contacts: [12.9, 10.8, 8.8, 6.7] },
            dessin: (x, y) => dessinPir(x, y) },
     // Prise soudee dessous au bord haut : bout blanc au-dessus du circuit, SIG a gauche, GND a droite
@@ -1885,11 +1824,8 @@ export const DESSINS_MODULES = {
     rtc: { largeur: 40, hauteur: 20, connecteur: { x: 0.3, y: 9.9, sens: 'gauche', contacts: [12.9, 10.9, 8.83, 6.85] },
            dessin: (x, y) => dessinRtc(x, y) },
     // Pilote de moteurs I2C (2 DRV8830, d'apres photo) : prise droite a gauche, GND VCC SDA SCL de haut en bas
-    // Ses motoreducteurs (m.sorties = canaux utilises) a droite : jamais tourne alors (afficheur), le cable I2C arrive a gauche.
     pilote: { largeur: 40, hauteur: 20, connecteur: { x: 0.3, y: 9.5, sens: 'gauche', contacts: [12.5, 10.5, 8.5, 6.5] },
-           taille: m => { const g = geometriePilote(m.sorties); return { largeur: g.largeur, hauteur: g.hauteur, afficheur: g.ch.length > 0,
-               connecteur: { x: 0.3, y: g.oy + 9.5, sens: 'gauche', contacts: [12.5, 10.5, 8.5, 6.5].map(v => g.oy + v) } }; },
-           dessin: (x, y, m) => dessinPiloteMoteurs(x, y, m && m.sorties) },
+           dessin: (x, y) => dessinPiloteMoteurs(x, y) },
     // Capteur de couleur VEML6040 (d'apres photo) : prise a gauche, GND VCC SDA SCL de haut en bas ; cadre .mv-couleur
     couleur: { largeur: 20, hauteur: 20, deborde: 2.4, connecteur: { x: 1.5, y: 9.85, sens: 'gauche', contacts: [12.9, 11.0, 8.9, 6.8] },
            dessin: (x, y) => dessinCouleur(x, y) },

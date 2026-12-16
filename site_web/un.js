@@ -62,23 +62,6 @@ try {
             : 'sleep(' + temps + ')\n';
     };
 
-    // « afficher … pendant … puis effacer » (dec. 2026, demande de l'utilisateur) : un bloc par afficheur qui
-    // regroupe « afficher », « attendre » et « effacer l'écran ». Le programme attend pendant l'affichage.
-    // Champ pendant : entree TEMPS + unite, comme « attendre ».
-    function ajouterPendant(bloc) {
-        bloc.appendValueInput("TEMPS").setCheck("Number").appendField("pendant");
-        bloc.appendDummyInput().appendField(new Blockly.FieldDropdown([
-            ["seconde.s", "s"], ["milliseconde.s", "ms"]
-        ]), "UNITE").appendField("puis effacer");
-    }
-    function attentePendant(block) {
-        importerMicrobit();
-        const temps = P.valueToCode(block, 'TEMPS', P.ORDER_ATOMIC) || '0';
-        return block.getFieldValue('UNITE') === 's' ? 'sleep(' + temps + ' * 1000)\n' : 'sleep(' + temps + ')\n';
-    }
-    window.ajouterPendant = ajouterPendant;
-    window.attentePendant = attentePendant;
-
     Blockly.Blocks['attendre_jusqua'] = { init: function() {
         this.appendValueInput("CONDITION").setCheck("Boolean").appendField("attendre jusqu'à");
         this.setPreviousStatement(true, null);
@@ -196,20 +179,6 @@ try {
     P.forBlock['afficher_valeur'] = function(block) {
         importerMicrobit();
         return 'display.show(' + versTexte(block, 'VALEUR') + ')\n';
-    };
-
-    Blockly.Blocks['afficher_valeur_pendant'] = { init: function() {
-        this.appendValueInput("VALEUR").appendField("matrice LED : afficher");
-        ajouterPendant(this);
-        this.setInputsInline(true);
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour(160);
-        this.setTooltip("Affiche une valeur sur la matrice de LED, attend, puis éteint la matrice.");
-    }};
-    P.forBlock['afficher_valeur_pendant'] = function(block) {
-        importerMicrobit();
-        return 'display.show(' + versTexte(block, 'VALEUR') + ')\n' + attentePendant(block) + 'display.clear()\n';
     };
 
     Blockly.Blocks['faire_defiler'] = { init: function() {
@@ -599,16 +568,7 @@ try {
      * tout le code executable, quelle que soit la disposition des blocs.
      */
     function declarerGestionnaire(nom, corps) {
-        let contenu = corps.replace(/\s+$/, '');
-        // Variables de l'eleve modifiees dans la fonction (dec. 2026) : sans « global », Python en ferait des variables
-        // locales et la variable du programme principal ne changerait jamais sur la carte (« lorsque bouton A : x = 5 »).
-        const ws = Blockly.getMainWorkspace && Blockly.getMainWorkspace();
-        if (contenu && ws) {
-            const noms = ws.getAllVariables().map(v => P.getVariableName ? P.getVariableName(v.getId())
-                                                                         : P.nameDB_.getName(v.getId(), Blockly.Names.NameType.VARIABLE))
-                .filter(n => new RegExp('^\\s*' + n + '\\s*(=[^=]|[-+*/]=)', 'm').test(contenu));
-            if (noms.length) contenu = P.INDENT + 'global ' + noms.join(', ') + '\n' + contenu;
-        }
+        const contenu = corps.replace(/\s+$/, '');
         P.definitions_['gestionnaire_' + nom] =
             'def ' + nom + '():' + '\n' + (contenu ? contenu : P.INDENT + 'pass');
         return '';
@@ -1790,74 +1750,6 @@ try {
         return m === 'tous' ? '_motorbit().arreter_tout()\n' : '_motorbit().arreter(' + m + ')\n';
     };
 
-    // ---------- Moteurs C.C. : blocs communs aux cartes d'extension (dec. 2026, demande de l'utilisateur) ----------
-    // Un moteur a courant continu (motoreducteur jaune) se branche sur la DFR0548 (M1 a M4), la Motor:bit (M1, M2) ou le
-    // pilote de moteurs I2C Grove (canaux 1 et 2, sur la Grove Shield ou la BitMaker). Ces blocs disent la carte choisie et
-    // donnent la vitesse en % (0 a 100) ; ils produisent le meme code que les blocs de chaque carte (0 a 255 pour la DFR0548
-    // et la Motor:bit, -63 a 63 pour le pilote Grove). Le montage et « Peripheriques » les traitent comme ces blocs
-    // (montage.js : typeEquivalent ; un.js : SECTIONS_GROVE).
-    const MENU_CARTES_MCC = [["DFR0548", "dfr"], ["Motor:bit", "motorbit"], ["pilote I2C Grove", "grove"]];
-    /** Moteurs de la carte choisie : M1 a M4 sur la DFR0548, M1 et M2 ailleurs (canaux 1 et 2 du pilote Grove). */
-    function menuMoteursMcc(avecTous) {
-        return function () {
-            const bloc = this.getSourceBlock && this.getSourceBlock();
-            const carte = bloc ? bloc.getFieldValue('CARTE') : 'dfr';
-            const menu = (carte === 'dfr' ? [1, 2, 3, 4] : [1, 2]).map(n => ['M' + n, String(n)]);
-            return avecTous ? menu.concat([[carte === 'dfr' ? 'tous' : 'les deux', 'tous']]) : menu;
-        };
-    }
-    /** Carte changee : un moteur M3 ou M4 n'existe que sur la DFR0548, il revient a M1. */
-    function verifierCarteMcc(carte) {
-        const bloc = this.getSourceBlock();
-        const champ = bloc && bloc.getField('MOTEUR');
-        if (champ && carte !== 'dfr' && (champ.getValue() === '3' || champ.getValue() === '4')) champ.setValue('1');
-        return carte;
-    }
-    /** Vitesse en % (0 a 100) ramenee a l'echelle de la carte, arrondie, bornee. */
-    const vitesseMcc = (v, max) => 'int(max(0, min(100, ' + v + ')) * ' + max + ' / 100 + 0.5)';
-
-    Blockly.Blocks['mcc_moteur'] = { init: function() {
-        this.appendDummyInput().appendField("moteur C.C.").appendField(new Blockly.FieldDropdown(menuMoteursMcc(false)), "MOTEUR")
-            .appendField("sur").appendField(new Blockly.FieldDropdown(MENU_CARTES_MCC, verifierCarteMcc), "CARTE")
-            .appendField("sens").appendField(new Blockly.FieldDropdown(MENU_SENS_DFR), "SENS").appendField("vitesse");
-        this.appendValueInput("VITESSE").setCheck("Number");
-        this.appendDummyInput().appendField("%");
-        this.setInputsInline(true);
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setTooltip("Fait tourner le moteur à courant continu branché sur la carte choisie (DFR0548 : M1 à M4 ; Motor:bit " +
-                        "ou pilote I2C Grove : M1 et M2), dans le sens choisi, à la vitesse voulue en % (0 à 100). Le moteur " +
-                        "tourne jusqu'à un autre ordre.");
-    }};
-    P.forBlock['mcc_moteur'] = function(block) {
-        const carte = block.getFieldValue('CARTE'), n = block.getFieldValue('MOTEUR'), sens = block.getFieldValue('SENS');
-        const v = P.valueToCode(block, 'VITESSE', P.ORDER_NONE) || '0';
-        if (carte === 'grove') {
-            piloteMoteur();
-            return '_grove_moteur_vitesse(' + n + ', ' + (sens === '-1' ? '-' : '') + vitesseMcc(v, 63) + ')\n';
-        }
-        if (carte === 'motorbit') { piloteMotorbit(); return '_motorbit().moteur(' + n + ', ' + sens + ', ' + vitesseMcc(v, 255) + ')\n'; }
-        piloteDfr0548();
-        return '_dfr0548().moteur(' + n + ', ' + sens + ', ' + vitesseMcc(v, 255) + ')\n';
-    };
-
-    Blockly.Blocks['mcc_arreter'] = { init: function() {
-        this.appendDummyInput().appendField("arrêter le moteur C.C.").appendField(new Blockly.FieldDropdown(menuMoteursMcc(true)), "MOTEUR")
-            .appendField("sur").appendField(new Blockly.FieldDropdown(MENU_CARTES_MCC, verifierCarteMcc), "CARTE");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setTooltip("Arrête un moteur à courant continu de la carte choisie, ou tous ses moteurs.");
-    }};
-    P.forBlock['mcc_arreter'] = function(block) {
-        const carte = block.getFieldValue('CARTE'), n = block.getFieldValue('MOTEUR');
-        if (carte === 'grove') {
-            piloteMoteur();
-            return n === 'tous' ? '_grove_moteur_arret(1)\n_grove_moteur_arret(2)\n' : '_grove_moteur_arret(' + n + ')\n';
-        }
-        const objet = carte === 'motorbit' ? (piloteMotorbit(), '_motorbit()') : (piloteDfr0548(), '_dfr0548()');
-        return n === 'tous' ? objet + '.arreter_tout()\n' : objet + '.arreter(' + n + ')\n';
-    };
-
     // ---------- Grove Shield V2.0 et BitMaker V2 (nov. 2026) ----------
     // Bloc « carte d'extension : … » : dit au montage quelle carte dessiner (montage.js, cartesImposees), comme les blocs
     // de la DFR0548 ; il ne produit qu'un commentaire, ces cartes ne font que relier les broches aux prises Grove.
@@ -2342,21 +2234,6 @@ try {
         return '_grove_afficheur().nombre(' + (P.valueToCode(block, 'VALEUR', P.ORDER_NONE) || '0') + ')\n';
     };
 
-    Blockly.Blocks['grove_4d_pendant'] = { init: function() {
-        this.appendValueInput("VALEUR").setCheck("Number").appendField("afficher le nombre");
-        ajouterPendant(this);
-        this.setInputsInline(true);
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour(COULEUR_GROVE);
-        this.setTooltip("Affiche un nombre sur l'afficheur à 4 chiffres, attend, puis efface l'afficheur.");
-    }};
-    P.forBlock['grove_4d_pendant'] = function(block) {
-        piloteAfficheur();
-        return '_grove_afficheur().nombre(' + (P.valueToCode(block, 'VALEUR', P.ORDER_NONE) || '0') + ')\n' +
-               attentePendant(block) + '_grove_afficheur().effacer()\n';
-    };
-
     Blockly.Blocks['grove_4d_chiffre'] = { init: function() {
         this.appendValueInput("VALEUR").setCheck("Number").appendField("afficher le chiffre");
         this.appendValueInput("POSITION").setCheck("Number").appendField("à la position");
@@ -2654,57 +2531,6 @@ try {
         return ['_grove_pir(' + block.getFieldValue('BROCHE') + ')', P.ORDER_FUNCTION_CALL];
     };
 
-    // --- Capteur cardiaque Grove a pince d'oreille (Seeed Grove - Ear-clip Heart Rate Sensor, dec. 2026) ---
-    // Sortie numerique : une impulsion au niveau haut par battement. La micro:bit n'a pas d'interruption en
-    // MicroPython : la frequence est mesuree en surveillant la broche, sur 5 battements (choix de l'utilisateur ;
-    // l'exemple Seeed en prend 20), soit 5 intervalles entre fronts montants. Plus de 2 s sans battement (pince mal
-    // placee, comme le programme Seeed) : 0.
-    function piloteCoeur() {
-        importerMicrobit();
-        pilote('coeur', [
-            'def _grove_coeur_bpm(broche):',
-            '    t = []',
-            '    avant = broche.read_digital()',
-            '    dernier = running_time()',
-            '    while len(t) < 6:',
-            '        v = broche.read_digital()',
-            '        maintenant = running_time()',
-            '        if v and not avant:',
-            '            t.append(maintenant)',
-            '            dernier = maintenant',
-            '        elif maintenant - dernier > 2000:',
-            '            return 0',
-            '        avant = v',
-            '    return round(300000 / max(1, t[5] - t[0]))',
-            '',
-            'def _grove_coeur_battement(broche):',
-            '    return broche.read_digital() == 1',
-        ]);
-    }
-
-    Blockly.Blocks['grove_coeur_bpm'] = { init: function() {
-        this.appendDummyInput().appendField("fréquence cardiaque sur").appendField(menuBroche(), "BROCHE")
-            .appendField("(battements/min)");
-        this.setOutput(true, "Number");
-        this.setColour(COULEUR_GROVE);
-        this.setTooltip("Mesure le rythme du cœur avec le capteur Grove à pince d'oreille, sur 5 battements (environ 4 s : " +
-                        "le programme attend pendant la mesure). Donne 0 si aucun battement n'arrive pendant 2 s.");
-    }};
-    P.forBlock['grove_coeur_bpm'] = function(block) {
-        piloteCoeur();
-        return ['_grove_coeur_bpm(' + block.getFieldValue('BROCHE') + ')', P.ORDER_FUNCTION_CALL];
-    };
-    Blockly.Blocks['grove_coeur_battement'] = { init: function() {
-        this.appendDummyInput().appendField("battement détecté sur").appendField(menuBroche(), "BROCHE");
-        this.setOutput(true, "Boolean");
-        this.setColour(COULEUR_GROVE);
-        this.setTooltip("Vrai pendant la courte impulsion que le capteur cardiaque Grove envoie à chaque battement du cœur.");
-    }};
-    P.forBlock['grove_coeur_battement'] = function(block) {
-        piloteCoeur();
-        return ['_grove_coeur_battement(' + block.getFieldValue('BROCHE') + ')', P.ORDER_FUNCTION_CALL];
-    };
-
     // --- Buzzer (Grove Buzzer, actif : il sonne tant que sa broche est au niveau haut) ---
 
     function piloteBuzzer() {
@@ -2982,7 +2808,7 @@ try {
     function calculerCablageKitronik() {
         const blocs = (window.workspace ? window.workspace.getAllBlocks(false) : [])
             .filter(b => b.isEnabled() && !(b.getInheritedDisabled && b.getInheritedDisabled()));
-        const types = blocs.map(b => window.typeEquivalentMcc ? window.typeEquivalentMcc(b) : b.type);
+        const types = blocs.map(b => b.type);
         let choix = '';
         try { choix = localStorage.getItem('montageCarte') || ''; } catch (erreur) { choix = ''; }
         // Le choix du menu du montage (« Motor:bit V1.6 ») ne regle que l'affichage : il ne declenche pas le cablage
@@ -4159,24 +3985,6 @@ try {
         return '_grove_oled().texte(' + versTexte(block, 'TEXTE') + ', ' + x + ', ' + y + ')\n';
     };
 
-    Blockly.Blocks['grove_oled_pendant'] = { init: function() {
-        this.appendValueInput("TEXTE").appendField("OLED : afficher");
-        this.appendValueInput("X").setCheck("Number").appendField("en colonne");
-        this.appendValueInput("Y").setCheck("Number").appendField("ligne");
-        ajouterPendant(this);
-        this.setInputsInline(false);
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour(COULEUR_GROVE);
-        this.setTooltip("Écrit un texte sur l'écran OLED (colonne 0 à 20, ligne 0 à 7), attend, puis efface tout l'écran.");
-    }};
-    P.forBlock['grove_oled_pendant'] = function(block) {
-        piloteOled();
-        const x = P.valueToCode(block, 'X', P.ORDER_NONE) || '0';
-        const y = P.valueToCode(block, 'Y', P.ORDER_NONE) || '0';
-        return '_grove_oled().texte(' + versTexte(block, 'TEXTE') + ', ' + x + ', ' + y + ')\n' + attentePendant(block) + '_grove_oled().effacer()\n';
-    };
-
     Blockly.Blocks['grove_oled_effacer'] = { init: function() {
         this.appendDummyInput().appendField("OLED : effacer l'écran");
         this.setPreviousStatement(true, null);
@@ -5207,24 +5015,6 @@ try {
         return '_grove_lcd().texte(' + versTexte(block, 'TEXTE') + ', ' + x + ', ' + y + ')\n';
     };
 
-    Blockly.Blocks['grove_lcd_pendant'] = { init: function() {
-        this.appendValueInput("TEXTE").appendField("LCD : afficher");
-        this.appendValueInput("X").setCheck("Number").appendField("en x");
-        this.appendValueInput("Y").setCheck("Number").appendField("y");
-        ajouterPendant(this);
-        this.setInputsInline(false);
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour(COULEUR_GROVE);
-        this.setTooltip("Écrit un texte sur l'écran LCD (x de 0 à 15, y de 0 à 1), attend, puis efface tout l'écran.");
-    }};
-    P.forBlock['grove_lcd_pendant'] = function(block) {
-        piloteLcd();
-        const x = P.valueToCode(block, 'X', P.ORDER_NONE) || '0';
-        const y = P.valueToCode(block, 'Y', P.ORDER_NONE) || '0';
-        return '_grove_lcd().texte(' + versTexte(block, 'TEXTE') + ', ' + x + ', ' + y + ')\n' + attentePendant(block) + '_grove_lcd().effacer()\n';
-    };
-
     Blockly.Blocks['grove_lcd_effacer'] = { init: function() {
         this.appendDummyInput().appendField("LCD : effacer");
         this.setPreviousStatement(true, null);
@@ -5371,24 +5161,6 @@ try {
         const x = P.valueToCode(block, 'X', P.ORDER_NONE) || '0';
         const y = P.valueToCode(block, 'Y', P.ORDER_NONE) || '0';
         return '_grove_lcdrgb().texte(' + versTexte(block, 'TEXTE') + ', ' + x + ', ' + y + ')\n';
-    };
-
-    Blockly.Blocks['grove_lcdrgb_pendant'] = { init: function() {
-        this.appendValueInput("TEXTE").appendField("LCD RGB : afficher");
-        this.appendValueInput("X").setCheck("Number").appendField("en x");
-        this.appendValueInput("Y").setCheck("Number").appendField("y");
-        ajouterPendant(this);
-        this.setInputsInline(false);
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour(COULEUR_GROVE);
-        this.setTooltip("Écrit un texte sur l'écran LCD RGB (x de 0 à 15, y de 0 à 1), attend, puis efface tout l'écran.");
-    }};
-    P.forBlock['grove_lcdrgb_pendant'] = function(block) {
-        piloteLcdRgb();
-        const x = P.valueToCode(block, 'X', P.ORDER_NONE) || '0';
-        const y = P.valueToCode(block, 'Y', P.ORDER_NONE) || '0';
-        return '_grove_lcdrgb().texte(' + versTexte(block, 'TEXTE') + ', ' + x + ', ' + y + ')\n' + attentePendant(block) + '_grove_lcdrgb().effacer()\n';
     };
 
     Blockly.Blocks['grove_lcdrgb_effacer'] = { init: function() {
@@ -6030,7 +5802,7 @@ try {
             .appendField("sur la ligne");
         this.setOutput(true, "Boolean");
         this.setColour(COULEUR_MAQUEEN);
-        this.setTooltip("Vrai si ce capteur voit la ligne noire de la piste.");
+        this.setTooltip("Vrai si ce capteur voit la ligne blanche de la piste.");
     }};
     P.forBlock['maqueen_ligne_etat'] = function(block) {
         piloteMaqueen();
@@ -7287,7 +7059,7 @@ try {
         'Entrées/Sorties': '#3D4B62',
         'Capteurs': '#00727A',
         'Actionneurs (Audio)': '#7B2E2E',
-        'Servos / Moteurs C.C.': '#356D48',
+        'Servos': '#356D48',
         'Cartes d\'extension': '#5C5C1E',
         'DFR0548': '#5C5C1E',
         'Motor:bit': '#5C5C1E',
@@ -7344,11 +7116,9 @@ try {
     // a la suite, dans leur ordre d'origine. « Communication » est renommee « Radio ».
     // Graphique puis IA apres Listes ; Logique juste apres Boucles ; Radio entre Actionneurs (Audio) et
     // Servos (demandes de l'utilisateur, nov. 2026).
-    // Kitronik, Robots et Technologie Services : en dernier, apres IA, par ordre alphabetique (demande de l'utilisateur,
-    // dec. 2026 ; regroupement et tri faits dans reordonnerToolbox).
-    const ORDRE_CATEGORIES = ['Boucles', 'Logique', 'Temps', 'Matrice LED', 'Entrées/Sorties', 'Capteurs', 'Actionneurs (Audio)', 'Radio', 'Servos / Moteurs C.C.', 'Cartes d\'extension', 'Grove',
+    // Robots reste en toute derniere position, apres IA (regroupement fait dans reordonnerToolbox).
+    const ORDRE_CATEGORIES = ['Boucles', 'Logique', 'Temps', 'Matrice LED', 'Entrées/Sorties', 'Capteurs', 'Actionneurs (Audio)', 'Radio', 'Servos', 'Cartes d\'extension', 'Grove', 'Kitronik', 'Technologie Services',
                               'Variables', 'Maths', 'Texte', 'Fonctions', 'Listes', 'Graphique', 'IA'];
-    const CATEGORIES_FIN = ['Kitronik', 'Robots', 'Technologie Services'];
     const NOMS_ROBOTS = ['Maqueen Plus', 'Maqueen Lite', 'Kitrobot v2', 'LiDAR'];   // regroupes dans « Robots »
     const CATEGORIE_LISTES = {
         "kind": "category", "name": "Listes", "colour": "260",
@@ -7383,10 +7153,6 @@ try {
             for (const r of robots) cats.splice(cats.indexOf(r), 1);
             cats.push({ "kind": "category", "name": "Robots", "colour": "120", "contents": robots });
         }
-        // Categories de materiel en fin de colonne, apres IA, par ordre alphabetique.
-        const fin = cats.filter(c => c.kind === 'category' && CATEGORIES_FIN.includes(c.name))
-            .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
-        for (const c of fin) { cats.splice(cats.indexOf(c), 1); cats.push(c); }
         return toolbox;
     }
 
@@ -7645,7 +7411,6 @@ try {
               // Un texte ou une valeur (nombre, variable, calcul) : les deux exemplaires le montrent (dec. 2026).
               { "kind": "block", "type": "afficher_valeur", "inputs": { "VALEUR": { "shadow": { "type": "text", "fields": { "TEXT": "Bonjour !" } } } } },
               { "kind": "block", "type": "afficher_valeur", "inputs": { "VALEUR": { "shadow": { "type": "math_number", "fields": { "NUM": "25" } } } } },
-              { "kind": "block", "type": "afficher_valeur_pendant", "inputs": { "VALEUR": { "shadow": { "type": "text", "fields": { "TEXT": "OK" } } }, "TEMPS": { "shadow": { "type": "math_number", "fields": { "NUM": "1" } } } } },
               { "kind": "block", "type": "faire_defiler", "inputs": { "VALEUR": { "shadow": { "type": "text", "fields": { "TEXT": "Bonjour !" } } } } },
               { "kind": "block", "type": "faire_defiler", "inputs": { "VALEUR": { "shadow": { "type": "math_number", "fields": { "NUM": "25" } } } } },
               { "kind": "block", "type": "afficher_icone" },
@@ -7767,7 +7532,7 @@ try {
             ]
           },
           {
-            "kind": "category", "name": "Servos / Moteurs C.C.", "colour": String(COULEUR_SERVO),
+            "kind": "category", "name": "Servos", "colour": String(COULEUR_SERVO),
             "contents": [
               { "kind": "label", "text": "Positionnel", "web-class": "groupe-flyout" },
               { "kind": "block", "type": "servo_angle", "inputs": { "ANGLE": { "shadow": { "type": "math_number", "fields": { "NUM": "90" } } } } },
@@ -7779,13 +7544,7 @@ try {
               { "kind": "label", "text": "Configuration", "web-class": "groupe-flyout" },
               { "kind": "block", "type": "servo_arret_neutre" },
               { "kind": "block", "type": "servo_intervalle", "inputs": { "MINI": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "MAXI": { "shadow": { "type": "math_number", "fields": { "NUM": "180" } } } } },
-              { "kind": "block", "type": "servo_impulsion", "inputs": { "MICROS": { "shadow": { "type": "math_number", "fields": { "NUM": "1500" } } } } },
-
-              // Moteurs C.C. (dec. 2026, demande de l'utilisateur) : blocs communs a la DFR0548, a la Motor:bit et au pilote
-              // Grove, dans la meme categorie que les servos (« Servos / Moteurs C.C. », couleur des Servos).
-              { "kind": "label", "text": "Moteurs C.C.", "web-class": "groupe-flyout" },
-              { "kind": "block", "type": "mcc_moteur", "fields": { "CARTE": "dfr" }, "inputs": { "VITESSE": { "shadow": { "type": "math_number", "fields": { "NUM": "50" } } } } },
-              { "kind": "block", "type": "mcc_arreter", "fields": { "CARTE": "dfr" } }
+              { "kind": "block", "type": "servo_impulsion", "inputs": { "MICROS": { "shadow": { "type": "math_number", "fields": { "NUM": "1500" } } } } }
             ]
           },
           {
@@ -8117,7 +7876,6 @@ try {
               { "kind": "label", "text": "Afficheur 4 digits", "web-class": "groupe-flyout" },
               { "kind": "block", "type": "grove_4d_definir" },
               { "kind": "block", "type": "grove_4d_nombre", "inputs": { "VALEUR": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } } } },
-              { "kind": "block", "type": "grove_4d_pendant", "inputs": { "VALEUR": { "shadow": { "type": "math_number", "fields": { "NUM": "1234" } } }, "TEMPS": { "shadow": { "type": "math_number", "fields": { "NUM": "2" } } } } },
               { "kind": "block", "type": "grove_4d_chiffre", "inputs": { "VALEUR": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "POSITION": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } } } },
               { "kind": "block", "type": "grove_4d_points" },
               { "kind": "block", "type": "grove_4d_luminosite", "inputs": { "NIVEAU": { "shadow": { "type": "math_number", "fields": { "NUM": "7" } } } } },
@@ -8125,13 +7883,11 @@ try {
               { "kind": "label", "text": "Écran LCD 16x2", "web-class": "groupe-flyout" },
               { "kind": "block", "type": "grove_lcd_init" },
               { "kind": "block", "type": "grove_lcd_texte", "inputs": { "TEXTE": { "shadow": { "type": "text", "fields": { "TEXT": "Bonjour" } } }, "X": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "Y": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } } } },
-              { "kind": "block", "type": "grove_lcd_pendant", "inputs": { "TEXTE": { "shadow": { "type": "text", "fields": { "TEXT": "Bonjour" } } }, "X": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "Y": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "TEMPS": { "shadow": { "type": "math_number", "fields": { "NUM": "2" } } } } },
               { "kind": "block", "type": "grove_lcd_effacer" },
               { "kind": "block", "type": "grove_lcd_alimenter" },
               { "kind": "label", "text": "Écran LCD 16x2 RGB (rétroéclairage couleur)", "web-class": "groupe-flyout" },
               { "kind": "block", "type": "grove_lcdrgb_init" },
               { "kind": "block", "type": "grove_lcdrgb_texte", "inputs": { "TEXTE": { "shadow": { "type": "text", "fields": { "TEXT": "Bonjour" } } }, "X": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "Y": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } } } },
-              { "kind": "block", "type": "grove_lcdrgb_pendant", "inputs": { "TEXTE": { "shadow": { "type": "text", "fields": { "TEXT": "Bonjour" } } }, "X": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "Y": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "TEMPS": { "shadow": { "type": "math_number", "fields": { "NUM": "2" } } } } },
               { "kind": "block", "type": "grove_lcdrgb_effacer" },
               { "kind": "block", "type": "grove_lcdrgb_alimenter" },
               { "kind": "block", "type": "grove_lcdrgb_fond_couleur" },
@@ -8140,7 +7896,6 @@ try {
               { "kind": "label", "text": "Écran OLED 0,96″", "web-class": "groupe-flyout" },
               { "kind": "block", "type": "grove_oled_init" },
               { "kind": "block", "type": "grove_oled_texte", "inputs": { "TEXTE": { "shadow": { "type": "text", "fields": { "TEXT": "Bonjour" } } }, "X": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "Y": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } } } },
-              { "kind": "block", "type": "grove_oled_pendant", "inputs": { "TEXTE": { "shadow": { "type": "text", "fields": { "TEXT": "Bonjour" } } }, "X": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "Y": { "shadow": { "type": "math_number", "fields": { "NUM": "0" } } }, "TEMPS": { "shadow": { "type": "math_number", "fields": { "NUM": "2" } } } } },
               { "kind": "block", "type": "grove_oled_effacer" }
               ]
             },
@@ -8179,13 +7934,6 @@ try {
             "kind": "category", "name": "Capteur de lumière", "colour": String(COULEUR_GROVE),
             "contents": [
               { "kind": "block", "type": "grove_lumiere" }
-              ]
-            },
-            {
-            "kind": "category", "name": "Capteur cardiaque (pince d'oreille)", "colour": String(COULEUR_GROVE),
-            "contents": [
-              { "kind": "block", "type": "grove_coeur_bpm" },
-              { "kind": "block", "type": "grove_coeur_battement" }
               ]
             },
             {
@@ -8612,12 +8360,6 @@ try {
         { nom: 'Portail', desc: 'Kit portail à bras articulé Technologie Services : un servomoteur (P0) ouvre et ferme le vantail par un pignon, un secteur denté et une biellette.', parDefaut: false, adminSeulement: true },
         { nom: "Porte d'entrée", desc: "Kit système domotique porte d'entrée Technologie Services : la boussole de la micro:bit sent l'aimant de la porte, un détecteur de mouvement (P1) voit les passages.", parDefaut: false, adminSeulement: true },
         { nom: 'IoT:bit', desc: 'Carte ELECFREAKS IoT:bit : WiFi, ThingSpeak et MQTT, buzzer (P0) et horloge.', parDefaut: false },
-        // Robots (dec. 2026, demande de l'utilisateur) : actives au depart ; tiroirs de la categorie « Robots », qui disparait
-        // quand les quatre sont retires (comme « Kitronik »). Puce a la couleur de « Robots ».
-        { nom: 'Maqueen Plus', desc: 'Robot DFRobot Maqueen Plus V3 : moteurs, capteurs de ligne, phares et LED, ultrason, suiveur de ligne, PID et télécommande infrarouge.', puce: 'Robots' },
-        { nom: 'Maqueen Lite', desc: 'Robot DFRobot Maqueen Lite : moteurs, distance (ultrason), capteurs de ligne, LED et servomoteurs.', puce: 'Robots' },
-        { nom: 'Kitrobot v2', desc: 'Robot Kitrobot v2 : déplacement, détection (distance, ligne), buzzer et LED RGB.', puce: 'Robots' },
-        { nom: 'LiDAR', desc: 'Capteur LiDAR : distances tout autour du robot, évitement d\'obstacle.', puce: 'Robots' },
     ];
     const CLE_EXTENSIONS = 'easybloc_ts_extensions_retirees';
     const CLE_EXTENSIONS_AJOUTEES = 'easybloc_ts_extensions_ajoutees';
@@ -8723,7 +8465,7 @@ try {
             const nomAffiche = (configAdmin.categories.labels && configAdmin.categories.labels[ext.nom]) || window.tr(ext.nom);
             carte.innerHTML = '<span class="ext-nom"><span class="ext-puce" aria-hidden="true"></span><span></span></span>' +
                 '<span class="ext-desc"></span><span class="ext-etat"></span>';
-            carte.querySelector('.ext-puce').style.background = PALETTE_CATEGORIES[ext.nom] || PALETTE_CATEGORIES[ext.puce] || '#888';
+            carte.querySelector('.ext-puce').style.background = PALETTE_CATEGORIES[ext.nom] || '#888';
             carte.querySelector('.ext-nom > span:last-child').textContent = nomAffiche;
             carte.querySelector('.ext-desc').textContent = window.tr(ext.desc);
             carte.addEventListener('click', () => {
@@ -9838,17 +9580,11 @@ try {
     const zoneEtat = document.getElementById('etat');
     const boutonHex = document.getElementById('download-btn');
 
-    // duree (ms, facultative ; dec. 2026, demande de l'utilisateur) : le message s'efface ensuite, sauf si un autre
-    // message l'a remplace entre-temps.
-    let minuteurEtat = null;
-    function afficherEtat(message, enErreur, duree) {
+    function afficherEtat(message, enErreur) {
         if (!zoneEtat) return;
-        clearTimeout(minuteurEtat);
         zoneEtat.textContent = message;
         zoneEtat.title = message || '';   // message complet au survol (le texte est tronque s'il est trop long)
         zoneEtat.classList.toggle('erreur', !!enErreur);
-        // (tout nouveau message annule le minuteur : pas de comparaison de texte, que la traduction anglaise changerait)
-        if (duree) minuteurEtat = setTimeout(() => afficherEtat('', false), duree);
     }
     // Utilisé aussi par le simulateur Brython, qui n'a pas d'autre moyen de
     // remonter une erreur à l'utilisateur.
@@ -11095,13 +10831,6 @@ try {
         grove_ruban_perso: "Allume tout le ruban avec une couleur composée de rouge, vert et bleu, chacun de 0 à 255.",
         grove_ruban_perso_index: "Allume une seule LED du ruban avec une couleur composée de rouge, vert et bleu, " +
             "chacun de 0 à 255. Le numéro des LED commence à 0.",
-        afficher_valeur_pendant: "Affiche une valeur sur la matrice de LED pendant la durée choisie, puis éteint la matrice. " +
-            "Remplace les trois blocs « afficher », « attendre » et « effacer la matrice ».",
-        grove_4d_pendant: "Affiche un nombre sur l'afficheur à 4 chiffres pendant la durée choisie, puis efface l'afficheur.",
-        grove_oled_pendant: "Écrit un texte sur l'écran OLED pendant la durée choisie, puis efface tout l'écran. " +
-            "Remplace les trois blocs « OLED : afficher », « attendre » et « OLED : effacer l'écran ».",
-        grove_lcd_pendant: "Écrit un texte sur l'écran LCD pendant la durée choisie, puis efface tout l'écran.",
-        grove_lcdrgb_pendant: "Écrit un texte sur l'écran LCD RGB pendant la durée choisie, puis efface tout l'écran.",
         grove_4d_nombre: "Affiche un nombre sur l'afficheur à 4 chiffres.",
         grove_4d_chiffre: "Affiche un seul chiffre à la position choisie de l'afficheur à 4 chiffres " +
             "(positions de 0 à 3, de gauche à droite).",
@@ -11143,10 +10872,6 @@ try {
             "sens horaire ou antihoraire, à une vitesse de 0 à 255. Il tourne jusqu'à un autre ordre. Les broches P1, P2, P8 et P12 " +
             "pilotent les moteurs : n'y branche pas d'autre module.",
         motorbit_moteur_arreter: "Arrête un moteur de la carte Motor:bit (M1 ou M2), ou les deux à la fois.",
-        mcc_moteur: "Fait tourner un moteur à courant continu (motoréducteur jaune) branché sur la carte choisie : DFR0548 " +
-            "(M1 à M4), Motor:bit (M1 et M2) ou pilote de moteurs I2C Grove (M1 et M2, sur la Grove Shield ou la BitMaker). " +
-            "La vitesse va de 0 à 100 % ; le moteur tourne jusqu'à un autre ordre.",
-        mcc_arreter: "Arrête un moteur à courant continu de la carte choisie (DFR0548, Motor:bit ou pilote I2C Grove), ou tous ses moteurs.",
         dfr_pas_a_pas: "Fait tourner un moteur pas à pas (28BYJ-48 ou 42BYGH) branché sur deux sorties moteur de la carte DFR0548 " +
             "(M1-M2 ou M3-M4), d'un nombre de degrés ou de tours, puis l'arrête. Le programme attend la fin du mouvement.",
         grove_bouton_appuye: "Vrai tant que le bouton poussoir Grove branché sur la broche choisie est enfoncé. À poser " +
@@ -11157,11 +10882,6 @@ try {
         grove_lumiere: "Lumière reçue par le capteur de lumière Grove, branché sur une entrée analogique (P0, P1 ou P2) : " +
             "valeur de 0 à 1023 ou pourcentage. Plus il y a de lumière, plus la valeur est grande. Dans le simulateur, " +
             "curseur « Lumière » du panneau Grove.",
-        grove_coeur_bpm: "Mesure le rythme du cœur, en battements par minute, avec le capteur cardiaque Grove à pince " +
-            "d'oreille (Seeed). La mesure dure 5 battements (environ 4 s) ; elle donne 0 si aucun battement n'arrive " +
-            "pendant 2 s : replace alors la pince sur le lobe de l'oreille.",
-        grove_coeur_battement: "Vrai pendant l'impulsion que le capteur cardiaque Grove envoie à chaque battement du cœur : " +
-            "sert à faire clignoter une LED ou biper au rythme du cœur.",
         grove_pir: "Vrai quand le détecteur de mouvement PIR Grove voit bouger une personne ou un animal (il reste vrai " +
             "quelques secondes après le mouvement). Dans le simulateur, case « mouvement détecté » du panneau Grove.",
         grove_buzzer_etat: "Fait sonner le buzzer Grove (marche) ou le fait taire (arrêt). Il sonne tant qu'on ne l'arrête " +
@@ -13091,7 +12811,7 @@ try {
             chargerEspaceDeDepart();
             if (typeof window.montageRestaurer === 'function') window.montageRestaurer(null);   // modules a nouveau ranges seuls
             definirNomFichier('');
-            afficherEtat('Nouveau projet créé.', false, 10000);   // efface au bout de 10 s
+            afficherEtat('Nouveau projet créé.', false);
             // L'eleve nomme tout de suite son projet (fenetre de bandeau.js), comme la version Arduino R4 ; Annuler le
             // laisse sans nom (le nom sera demande au premier bloc pose).
             if (window.demanderNomProgramme) {
@@ -13161,41 +12881,7 @@ try {
     const MOTIF_MONTAGE = /^# montage : (\{.*\})\s*$/m;
     // Plan de la vue Reseau (reseau-vue.js, nov. 2026) : ligne « # reseau : {...} » juste apres celle du montage.
     const commentaireMontage = () => (typeof window.montageCommentaire === 'function' ? window.montageCommentaire() : '') +
-        (window.EB_reseauVue ? window.EB_reseauVue.commentaire() : '') + commentairePiste();
-
-    // MODE PISTE (dec. 2026) : piste a l'echelle choisie, largeur de sa ligne et, pour « Ma piste », ses dalles et son
-    // depart, sur une ligne « # piste : {...} » (ignoree par la carte, relue a l'ouverture du .py ou du .hex).
-    // Dalles notees [colonne, rangee, type, quarts de tour], seulement les cases occupees (ligne courte).
-    const MOTIF_PISTE = /^# piste : (\{.*\})\s*$/m;
-    function commentairePiste() {
-        if (!window.PisteEchelle || !robotActifDetecte() || !pisteEstEchelle(pisteMaqueenActuelle)) return '';
-        const d = { cle: pisteMaqueenActuelle, ligne: window.PisteEchelle.largeurLigne };
-        if (pisteMaqueenActuelle === 'e_perso') {
-            const p = window.PisteEchelle.perso();
-            d.dalles = [];
-            p.grille.forEach((rangee, r) => rangee.forEach((cell, c) => { if (cell) d.dalles.push([c, r, cell.type, cell.rot || 0]); }));
-            d.depart = p.depart;
-        }
-        return '# piste : ' + JSON.stringify(d) + '\n';
-    }
-    /** Piste relue dans un fichier : « Ma piste » remplacee par celle du fichier, puis piste choisie. */
-    function restaurerPiste(d) {
-        if (!d || !window.PisteEchelle || !pisteEstEchelle(d.cle)) return false;
-        if (Number.isFinite(d.ligne)) window.PisteEchelle.definirLargeurLigne(d.ligne);
-        if (Array.isArray(d.dalles)) {
-            const PE = window.PisteEchelle;
-            const grille = Array.from({ length: PE.RANGEES }, () => Array(PE.COLONNES).fill(null));
-            for (const x of d.dalles) {
-                if (!Array.isArray(x) || x.length !== 4) continue;
-                const [c, r, type, rot] = x;
-                if (Number.isInteger(c) && Number.isInteger(r) && c >= 0 && r >= 0 && c < PE.COLONNES && r < PE.RANGEES &&
-                    PE.DALLES[type] && [0, 1, 2, 3].includes(rot)) grille[r][c] = { type, rot };
-            }
-            PE.definirPerso({ grille, depart: Array.isArray(d.depart) ? d.depart.map(Number) : undefined });
-        }
-        window.pisteMaqueenApi.changerPiste(d.cle);
-        return true;
-    }
+        (window.EB_reseauVue ? window.EB_reseauVue.commentaire() : '');
 
     // ------------------------------------------
     // Bloc de repli : "code personnalisé" (instruction) et son équivalent
@@ -13264,23 +12950,6 @@ try {
     function identifiantNom(noeud) {
         return noeud && noeud._type === 'Name' ? noeud.id : undefined;
     }
-    /** Nom d'une variable de l'eleve relu dans le Python (dec. 2026). Le generateur de Blockly code les lettres
-        accentuees et les espaces : « Première fois » devient Premi_C3_A8re_fois (octets UTF-8 en _XX). On les decode ;
-        dans un nom qui en contenait, les « _ » redeviennent des espaces (meme Python a la regeneration). Un nom
-        sans octet code (compteur_total) reste tel quel. */
-    function nomVariableImport(id) {
-        let code = false;
-        const decode = id.replace(/(?:_[C-F][0-9A-F](?:_[89AB][0-9A-F]){1,3})+/g, s => {
-            try { const t = decodeURIComponent(s.replace(/_/g, '%')); code = true; return t; } catch (erreur) { return s; }
-        });
-        return code ? decode.replace(/_/g, ' ') : id;
-    }
-    /** Bloc « variable » (lecture) : variable creee si besoin, reutilisee si elle existe. */
-    function variableImport(id) {
-        const nom = nomVariableImport(id);
-        try { window.workspace.createVariable(nom); } catch (erreur) { /* deja existante : tant mieux */ }
-        return { VAR: { name: nom } };
-    }
 
     /** L'inverse exact de conditionBouton() (voir plus haut) : trois motifs fixes. */
     function inverserConditionBouton(noeud) {
@@ -13344,7 +13013,10 @@ try {
         if (noeud._type === 'Name') {
             // Variable Blockly : le nom sert aussi d'identifiant Blockly, une
             // variable de meme nom deja existante est reutilisee sinon creee.
-            return { type: 'variables_get', fields: variableImport(noeud.id) };
+            try {
+                window.workspace.createVariable(noeud.id);
+            } catch (erreur) { /* deja existante : tant mieux */ }
+            return { type: 'variables_get', fields: { VAR: { name: noeud.id } } };
         }
 
         if (noeud._type === 'BinOp' && OP_ARITH[noeud.op._type]) {
@@ -13405,8 +13077,7 @@ try {
                 return { type: AVEC_UNITE[nomFonction], fields: { BROCHE: identifiantNom(noeud.args[0]), UNITE: valeurConstante(noeud.args[1]) } };
             }
             // _grove_bouton(pinX), _grove_pir(pinX) : une broche nue.
-            const SUR_BROCHE = { '_grove_bouton': 'grove_bouton_appuye', '_grove_pir': 'grove_pir',
-                                 '_grove_coeur_bpm': 'grove_coeur_bpm', '_grove_coeur_battement': 'grove_coeur_battement' };
+            const SUR_BROCHE = { '_grove_bouton': 'grove_bouton_appuye', '_grove_pir': 'grove_pir' };
             if (SUR_BROCHE[nomFonction] && noeud.args.length === 1 && identifiantNom(noeud.args[0]) !== undefined) {
                 return { type: SUR_BROCHE[nomFonction], fields: { BROCHE: identifiantNom(noeud.args[0]) } };
             }
@@ -13466,11 +13137,6 @@ try {
         if (n._type === 'Pass') {
             return { bloc: null, consommees: 1 };
         }
-        // ---- global : ajoute par le generateur en tete des fonctions « lorsque … » (declarerGestionnaire),
-        // regenere tout seul ----
-        if (n._type === 'Global') {
-            return { bloc: null, consommees: 1 };
-        }
 
         // ---- Assign : reset_chrono, kitrobot_definir_ultrason ----
         if (n._type === 'Assign' && n.targets.length === 1) {
@@ -13498,30 +13164,7 @@ try {
                     return { bloc: { type: 'kitrobot_definir_ultrason', fields: { BROCHE: broche } }, consommees: 1 };
                 }
             }
-            // Variables de l'eleve (dec. 2026). « x = None » : declaration que Blockly ecrit en tete du programme pour
-            // chaque variable, regeneree toute seule : sautee. Sinon « x = valeur » : bloc « definir x a ».
-            // Les noms en « _ » sont ceux des pilotes : jamais des variables de l'eleve.
-            if (cible._type === 'Name' && !cible.id.startsWith('_')) {
-                if (n.value._type === 'Constant' && n.value.value === null) {
-                    variableImport(cible.id);
-                    return { bloc: null, consommees: 1 };
-                }
-                // « ajouter à x » : Blockly ecrit x = (x if isinstance(x, Number) else 0) + valeur
-                const v = n.value, si = v._type === 'BinOp' && v.op._type === 'Add' ? v.left : null;
-                if (si && si._type === 'IfExp' && si.body._type === 'Name' && si.body.id === cible.id &&
-                    valeurConstante(si.orelse) === 0 && estAppel(si.test, 'isinstance')) {
-                    return { bloc: { type: 'math_change', fields: variableImport(cible.id),
-                                     inputs: { DELTA: { block: reconstruireExpression(v.right) } } }, consommees: 1 };
-                }
-                return { bloc: { type: 'variables_set', fields: variableImport(cible.id),
-                                 inputs: { VALUE: { block: reconstruireExpression(n.value) } } }, consommees: 1 };
-            }
             return null;
-        }
-        // « x += valeur » : bloc « ajouter à x ».
-        if (n._type === 'AugAssign' && n.op._type === 'Add' && n.target._type === 'Name' && !n.target.id.startsWith('_')) {
-            return { bloc: { type: 'math_change', fields: variableImport(n.target.id),
-                             inputs: { DELTA: { block: reconstruireExpression(n.value) } } }, consommees: 1 };
         }
 
         if (n._type !== 'Expr') return null;
@@ -14175,12 +13818,6 @@ try {
             try { if (window.EB_reseauVue) window.EB_reseauVue.restaurer(JSON.parse(ligneReseau[1])); } catch (erreur) { /* plan illisible : ignore */ }
             texte = texte.replace(/^# reseau : \{.*\}[ \t]*\r?\n?/m, '');
         }
-        // Piste du mode piste (ligne « # piste : {...} ») : relue, puis retiree du code.
-        const lignePiste = texte.match(MOTIF_PISTE);
-        if (lignePiste) {
-            try { restaurerPiste(JSON.parse(lignePiste[1])); } catch (erreur) { /* piste illisible : ignoree */ }
-            texte = texte.replace(/^# piste : \{.*\}[ \t]*\r?\n?/m, '');
-        }
         if (texte.trimStart().startsWith(SIGNATURE_MARQUEUR)) {
             try {
                 const workspaceJson = reconstruireDepuisCode(texte);
@@ -14773,7 +14410,7 @@ try {
     }
     // Etat du retroeclairage RGB, lu par le montage (montage.js) pour dessiner l'ecran comme le tableau.
     window.etatLcdRgb = () => ({ rgb: fondLcdRgb, retro: retroLcdAllume });
-    let etatMoteurs = {};   // canal (1, 2) -> vitesse (-63 a 63) ou 'frein' ; vide tant qu'aucun moteur n'a recu d'ordre
+    let etatMoteurs = { 1: 'arrêt', 2: 'arrêt' };
     const zoneServos = document.getElementById('grove-servos');
     let etatServos = {};
     const cadransServos = {};
@@ -14890,30 +14527,16 @@ try {
     let etatDfrPas = {};
     const zoneDfrMoteurs = document.getElementById('dfr-moteurs');
     const zoneDfrPas = document.getElementById('dfr-pas');
-    // Motoreducteur jaune vu de cote (dec. 2026, visuel demande par l'utilisateur) : repris du dessin libre d'EasyBloc R4
-    // (r4-board-svg.js, dessinMotoreducteur, 02/11/2026), en millimetres (78 x 44) : roue O 44 a gauche (pneu noir
-    // cranté, jante jaune a 6 trous, trait blanc pour la voir tourner), boitier jaune et ses vis, moteur metallique et ses
-    // deux cosses a droite. La roue (.dfr-roue) tourne autour de son centre (transform-box: fill-box).
     const SVG_MOTEUR_TT =
-        '<svg viewBox="-1 -1 81 46" aria-hidden="true">' +
-        '<rect x="54" y="13" width="21" height="18" rx="2" fill="#c9cfd4" stroke="#8b949b" stroke-width="0.7"/>' +
-        '<rect x="54" y="15" width="21" height="3" fill="#ffffff" fill-opacity="0.35"/>' +
-        '<rect x="74" y="14" width="2.5" height="16" rx="1" fill="#2a2a2a"/>' +
-        '<rect x="76" y="13.9" width="2.6" height="2.2" rx="0.6" fill="#d9b44a" stroke="#9c7d24" stroke-width="0.5"/>' +
-        '<rect x="76" y="27.9" width="2.6" height="2.2" rx="0.6" fill="#d9b44a" stroke="#9c7d24" stroke-width="0.5"/>' +
-        '<rect x="4" y="9" width="52" height="26" rx="3" fill="#f2c230" stroke="#c99a12" stroke-width="0.7"/>' +
-        '<rect x="6" y="11" width="48" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.3"/>' +
-        '<circle cx="34" cy="13.5" r="1.1" fill="#d9a91c" stroke="#a87f10" stroke-width="0.5"/>' +
-        '<circle cx="34" cy="30.5" r="1.1" fill="#d9a91c" stroke="#a87f10" stroke-width="0.5"/>' +
-        '<circle cx="48" cy="22" r="1.1" fill="#d9a91c" stroke="#a87f10" stroke-width="0.5"/>' +
+        '<svg viewBox="0 0 170 90" aria-hidden="true">' +
+        '<rect x="6" y="30" width="92" height="30" rx="5" fill="#f2c230" stroke="#8a6d10" stroke-width="1.5"/>' +
+        '<rect x="98" y="35" width="10" height="20" fill="#f2c230" stroke="#8a6d10" stroke-width="1.5"/>' +
+        '<rect x="20" y="38" width="44" height="14" rx="3" fill="#e2b020"/>' +
+        '<circle cx="14" cy="45" r="3" fill="#8a6d10"/><rect x="0" y="40" width="6" height="10" fill="#9e9e9e"/>' +
         '<g class="dfr-roue">' +
-        '<circle cx="22" cy="22" r="22" fill="#262626" stroke="#111" stroke-width="0.7"/>' +
-        '<circle cx="22" cy="22" r="20.6" fill="none" stroke="#3a3a3a" stroke-width="0.9" stroke-dasharray="3 3.5"/>' +
-        '<circle cx="22" cy="22" r="16.5" fill="#f2c230" stroke="#c99a12" stroke-width="0.7"/>' +
-        '<circle cx="22.00" cy="12.50" r="2.6" fill="#d9a91c"/><circle cx="30.23" cy="17.25" r="2.6" fill="#d9a91c"/><circle cx="30.23" cy="26.75" r="2.6" fill="#d9a91c"/><circle cx="22.00" cy="31.50" r="2.6" fill="#d9a91c"/><circle cx="13.77" cy="26.75" r="2.6" fill="#d9a91c"/><circle cx="13.77" cy="17.25" r="2.6" fill="#d9a91c"/>' +
-        '<rect x="21" y="0.4" width="2" height="16" rx="1" fill="#ffffff"/>' +
-        '<circle cx="22" cy="22" r="3.4" fill="#e8b81f" stroke="#a87f10" stroke-width="0.6"/>' +
-        '<rect x="20.3" y="21.1" width="3.4" height="1.8" rx="0.5" fill="#f4f4f4"/></g></svg>';
+        '<circle cx="130" cy="45" r="34" fill="#2b2b2b"/><circle cx="130" cy="45" r="24" fill="#fafafa" stroke="#9e9e9e"/>' +
+        '<path d="M130 23 L130 67 M108 45 L152 45 M114.4 29.4 L145.6 60.6 M145.6 29.4 L114.4 60.6" stroke="#9e9e9e" stroke-width="3"/>' +
+        '<circle cx="130" cy="45" r="6" fill="#f2c230" stroke="#8a6d10"/></g></svg>';
     const SVG_PAS = {
         '28BYJ-48': '<svg viewBox="0 0 100 100" aria-hidden="true">' +
             '<rect x="2" y="44" width="96" height="12" rx="3" fill="#c0c4c8" stroke="#6b7075"/>' +
@@ -15007,26 +14630,10 @@ try {
         }
     }
 
-    // Pilote de moteurs I2C Grove (dec. 2026) : un motoreducteur par canal commande, comme la DFR0548 et la Motor:bit
-    // (vitesse -63 a 63 : un tour en 1 s a pleine vitesse) ; avant le premier ordre, la phrase « canal 1 : arret... ».
     function dessinerMoteurs() {
-        if (!zoneMoteurs) return;
-        const canaux = Object.keys(etatMoteurs).sort();
-        zoneMoteurs.classList.toggle('dfr-liste', canaux.length > 0);
-        if (!canaux.length) { zoneMoteurs.textContent = 'canal 1 : arrêt · canal 2 : arrêt'; return; }
-        [...zoneMoteurs.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); });
-        for (const n of canaux) {
-            const frein = etatMoteurs[n] === 'frein', v = frein ? 0 : Number(etatMoteurs[n]) || 0;
-            const el = vignetteDfr(zoneMoteurs, n, 'tt', SVG_MOTEUR_TT);
-            const roue = el.querySelector('.dfr-roue');
-            el.classList.toggle('arret', v === 0);
-            roue.classList.toggle('tourne', v !== 0);
-            roue.classList.toggle('inverse', v < 0);
-            if (v !== 0) roue.style.setProperty('--duree', Math.min(10, 63 / Math.abs(v)).toFixed(2) + 's');
-            el.querySelector('.dfr-jauge div').style.width = Math.round(Math.abs(v) / 63 * 100) + '%';
-            el.querySelector('.dfr-nom').textContent = 'CH' + n + ' · ' + (frein ? 'frein' : v === 0 ? 'arrêt' : (v > 0 ? '↻ ' : '↺ ') + Math.abs(v));
+        if (zoneMoteurs) {
+            zoneMoteurs.textContent = 'canal 1 : ' + etatMoteurs[1] + ' · canal 2 : ' + etatMoteurs[2];
         }
-        for (const el of [...zoneMoteurs.children]) if (!(el.dataset.cle in etatMoteurs)) el.remove();
     }
 
     /**
@@ -15313,7 +14920,6 @@ try {
         ['grove-sec-bouton',   /^grove_bouton_/],
         ['grove-sec-lumiere',  /^grove_lumiere$/],
         ['grove-sec-pir',      /^grove_pir$/],
-        ['grove-sec-coeur',    /^grove_coeur_/],
         ['grove-sec-buzzer',   /^grove_buzzer_/],
         ['grove-sec-mp3',      /^grove_mp3_/],
         ['grove-sec-relais',   /^grove_relais$/],
@@ -15343,14 +14949,6 @@ try {
         ['grove-sec-radio',    /^radio_quand_recu$/],
     ];
 
-    /** Bloc commun « moteur C.C. » vu comme le bloc de sa carte (dfr_moteur, motorbit_moteur, grove_moteur_vitesse...). */
-    function typeEquivalentMcc(b) {
-        if (b.type !== 'mcc_moteur' && b.type !== 'mcc_arreter') return b.type;
-        const carte = b.getFieldValue('CARTE'), arret = b.type === 'mcc_arreter';
-        return carte === 'grove' ? (arret ? 'grove_moteur_action' : 'grove_moteur_vitesse')
-             : carte === 'motorbit' ? (arret ? 'motorbit_moteur_arreter' : 'motorbit_moteur') : (arret ? 'dfr_moteur_arreter' : 'dfr_moteur');
-    }
-    window.typeEquivalentMcc = typeEquivalentMcc;
     function rafraichirPanneauGrove() {
         // Legendes des cartes Kitronik : broches du bloc « cabler », a jour des qu'il change (sans attendre la simulation).
         dessinerStopbit();
@@ -15359,7 +14957,7 @@ try {
         dessinerPorte();
         dessinerLampbit();
         dessinerAccessbit();
-        const types = window.workspace.getAllBlocks(false).map(typeEquivalentMcc);
+        const types = window.workspace.getAllBlocks(false).map(b => b.type);
         let auMoinsUne = false;
         for (const [id, motif] of SECTIONS_GROVE) {
             const section = document.getElementById(id);
@@ -15623,7 +15221,7 @@ try {
         retroLcdAllume = true;
         appliquerFondLcd();
         dessinerLcd();
-        etatMoteurs = {};
+        etatMoteurs = { 1: 'arrêt', 2: 'arrêt' };
         dessinerMoteurs();
         etatDfrMoteurs = {};
         etatDfrPas = {};
@@ -15783,32 +15381,10 @@ try {
     }
 
     const MQ_LARGEUR = 300, MQ_HAUTEUR = 220;
-    // Geometrie des pistes du panneau. Sur une piste a l'echelle (mode piste), appliquerGeometrieRobots() la remplace
-    // par les dimensions reelles des robots : d'ou des « let ».
-    let MQ_EMPATTEMENT = 20;          // distance entre les deux roues, en px
+    const MQ_EMPATTEMENT = 20;        // distance entre les deux roues, en px
     const MQ_VITESSE_MAX = 70;        // px/s a vitesse moteur 255
-    let MQ_AVANT_CAPTEURS = 12;       // distance des capteurs devant le centre du robot
-    let MQ_DECALAGE_CAPTEUR = { L2: -16, L1: -8, M: 0, R1: 8, R2: 16 };
-    // Le canevas est dessine RES fois plus fin que ses 300 x 220 unites : piste nette en grand (mode piste) et
-    // lignes de 1 cm encore lisibles par les capteurs.
-    const MQ_RES = 4;
-    // Dimensions reelles des robots, en cm, pour les pistes a l'echelle. ESTIMEES d'apres les dessins des robots
-    // (Maqueen Plus V3 : photos du wiki DFRobot) et a corriger ici apres mesure : longueur (sens de la marche),
-    // entraxe des roues, avance des capteurs de ligne devant le centre, decalage lateral de chaque capteur.
-    const GEO_REEL_ROBOTS = {
-        maqueen: { longueur: 10.2, empattement: 7.7, avant: 4.7, capteurs: { L2: -1.9, L1: -0.95, M: 0, R1: 0.95, R2: 1.9 } },
-        kitrobot: { longueur: 9, empattement: 8, avant: 5, capteurs: { gauche: -1, droit: 1 } },
-        maqueenlite: { longueur: 8.5, empattement: 6.8, avant: 3.8, capteurs: { gauche: -0.8, droit: 0.8 } },
-    };
-    const ROBOT_DU_SPRITE = { 'maqueen-robot': 'maqueen', 'kitrobot-robot': 'kitrobot', 'maqueenlite-robot': 'maqueenlite' };
-    /** Agrandissement du dessin d'un robot pour qu'il ait sa taille reelle sur une piste a l'echelle (1 ailleurs). */
-    function facteurSpriteEchelle(el) {
-        if (!el || !pisteEstEchelle(pisteMaqueenActuelle) || !window.PisteEchelle) return 1;
-        const geo = GEO_REEL_ROBOTS[ROBOT_DU_SPRITE[el.id]], piste = document.getElementById('maqueen-piste');
-        const largeurEcran = piste ? piste.clientWidth : 0;
-        if (!geo || !largeurEcran || !el.offsetWidth) return 1;
-        return geo.longueur * window.PisteEchelle.U / MQ_LARGEUR * largeurEcran / el.offsetWidth;
-    }
+    const MQ_AVANT_CAPTEURS = 12;     // distance des capteurs devant le centre du robot
+    const MQ_DECALAGE_CAPTEUR = { L2: -16, L1: -8, M: 0, R1: 8, R2: 16 };
     // Réglable par le curseur "Largeur de la piste" du panneau : plus étroit,
     // plus facile de perdre la ligne (utile pour un suiveur de ligne plus
     // exigeant) ; relu par les DEUX fonctions de dessin (normale et aperçu
@@ -15879,29 +15455,11 @@ try {
         }
     };
 
-    // MODE PISTE (dec. 2026, repris du projet mBot2) : pistes de 200 x 150 cm a l'echelle des robots (piste-echelle.js),
-    // dessinees en cm puis placees dans les 300 x 220 unites de la piste partagee. « echelle: true » : les robots y
-    // prennent leurs dimensions reelles (appliquerGeometrieRobots plus bas).
-    if (window.PisteEchelle) {
-        for (const cle of Object.keys(window.PisteEchelle.PISTES)) {
-            const p = window.PisteEchelle.PISTES[cle];
-            PISTES_MAQUEEN[cle] = {
-                nom: p.nom, echelle: true,
-                get depart() {
-                    const [x, y, cap] = p.depart(), u = window.PisteEchelle.versUnites(x, y);
-                    return { x: u.x, y: u.y, cap };
-                },
-                dessiner(ctx) { window.PisteEchelle.dessiner(ctx, cle, couleursPisteRobotActif()); }
-            };
-        }
-    }
-    const pisteEstEchelle = cle => !!(PISTES_MAQUEEN[cle] && PISTES_MAQUEEN[cle].echelle);
-
     // --- Piste personnalisée : éditeur à points de passage ---
     //
     // Un tracé personnalisé se résume à une liste de points {x, y} reliés par
     // des segments droits, refermée du dernier au premier — même technique de
-    // rendu que les pistes fixes (trait noir épais sur fond blanc), donc la
+    // rendu que les pistes fixes (trait blanc épais sur fond vert), donc la
     // lecture des capteurs de ligne (qui relit le pixel du canevas) marche
     // sans rien y changer.
 
@@ -15987,7 +15545,6 @@ try {
     // willReadFrequently : les capteurs de ligne relisent des pixels du
     // canevas a chaque deplacement du robot, plus souvent depuis que les
     // indicateurs ci-dessous en ajoutent jusqu'a cinq de plus a chaque fois.
-    if (canevasPisteMaqueen) { canevasPisteMaqueen.width = MQ_LARGEUR * MQ_RES; canevasPisteMaqueen.height = MQ_HAUTEUR * MQ_RES; }
     const ctxPisteMaqueen = canevasPisteMaqueen
         ? canevasPisteMaqueen.getContext('2d', { willReadFrequently: true }) : null;
     const ligneCapteursMaqueenEl = document.getElementById('maqueen-ligne-capteurs');
@@ -16013,19 +15570,19 @@ try {
     const btnEffacerPisteMaqueen = document.getElementById('maqueen-piste-effacer');
 
     /** Dessinée à chaque changement de piste ; c'est aussi elle qu'on relit pour les capteurs de ligne. */
-    // Ligne noire sur fond blanc pour les trois robots (dec. 2026, demande de l'utilisateur) : comme les vraies
-    // pistes, que les capteurs de Maqueen Plus, Maqueen Lite et Kitrobot v2 suivent tous (pixel SOMBRE = sur la ligne).
-    // Avant : ligne blanche sur fond vert pour les deux Maqueen. Fond creme papier (maquette C, dec. 2026) : moins
-    // eblouissant que le blanc pur, et toujours tres loin du noir pour les capteurs.
+    // Kitrobot v2 lit un pixel SOMBRE comme "sur la ligne" (inverse des deux
+    // autres robots) : la piste doit donc s'inverser avec lui, pas seulement
+    // changer de déco — sinon ses capteurs ne détecteraient jamais rien.
     function couleursPisteRobotActif() {
-        return { fond: '#f2eee5', trait: '#111111' };
+        return robotActifDetecte() === 'kitrobot'
+            ? { fond: '#ffffff', trait: '#111111' }
+            : { fond: '#3aa66b', trait: '#ffffff' };
     }
 
     function dessinerPisteMaqueen() {
         if (!ctxPisteMaqueen) return;
         const ctx = ctxPisteMaqueen;
         const couleurs = couleursPisteRobotActif();
-        ctx.setTransform(MQ_RES, 0, 0, MQ_RES, 0, 0);
         ctx.clearRect(0, 0, MQ_LARGEUR, MQ_HAUTEUR);
         ctx.fillStyle = couleurs.fond;
         ctx.fillRect(0, 0, MQ_LARGEUR, MQ_HAUTEUR);
@@ -16034,14 +15591,12 @@ try {
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         PISTES_MAQUEEN[pisteMaqueenActuelle].dessiner(ctx);
-        if (window.vuePiste3D) window.vuePiste3D.solChange();   // texture de la vue 3D a recopier
     }
 
     /** Change de tracé : redessine, ramène le robot au départ propre à cette piste. */
     function changerPisteMaqueen(cle) {
         if (!PISTES_MAQUEEN[cle]) return;
         pisteMaqueenActuelle = cle;
-        appliquerGeometrieRobots();
         MQ_DEPART = { ...PISTES_MAQUEEN[cle].depart };
         // Les trois robots partagent MQ_DEPART : réinitialiser les trois est
         // sans effet sur celui qui n'est pas affiché, inutile de savoir
@@ -16055,20 +15610,11 @@ try {
     function remplirSelecteurPisteMaqueen() {
         if (!selecteurPisteMaqueen) return;
         selecteurPisteMaqueen.innerHTML = '';
-        // Deux groupes : les pistes du panneau, puis celles du mode piste (200 x 150 cm, a l'echelle des robots).
-        const groupes = [['Pistes du panneau', cle => !pisteEstEchelle(cle)],
-                         ['Pistes à l\'échelle (200 × 150 cm)', pisteEstEchelle]];
-        for (const [titre, filtre] of groupes) {
-            const groupe = document.createElement('optgroup');
-            groupe.label = window.tr ? window.tr(titre) : titre;
-            for (const cle in PISTES_MAQUEEN) {
-                if (!filtre(cle)) continue;
-                const option = document.createElement('option');
-                option.value = cle;
-                option.textContent = window.tr ? window.tr(PISTES_MAQUEEN[cle].nom) : PISTES_MAQUEEN[cle].nom;
-                groupe.appendChild(option);
-            }
-            if (groupe.children.length) selecteurPisteMaqueen.appendChild(groupe);
+        for (const cle in PISTES_MAQUEEN) {
+            const option = document.createElement('option');
+            option.value = cle;
+            option.textContent = PISTES_MAQUEEN[cle].nom;
+            selecteurPisteMaqueen.appendChild(option);
         }
         selecteurPisteMaqueen.value = pisteMaqueenActuelle;
     }
@@ -16089,7 +15635,6 @@ try {
         if (!ctxPisteMaqueen) return;
         const ctx = ctxPisteMaqueen;
         const couleurs = couleursPisteRobotActif();
-        ctx.setTransform(MQ_RES, 0, 0, MQ_RES, 0, 0);
         ctx.clearRect(0, 0, MQ_LARGEUR, MQ_HAUTEUR);
         ctx.fillStyle = couleurs.fond;
         ctx.fillRect(0, 0, MQ_LARGEUR, MQ_HAUTEUR);
@@ -16213,7 +15758,7 @@ try {
 
     function pixelPisteMaqueen(x, y) {
         if (!ctxPisteMaqueen || x < 0 || y < 0 || x >= MQ_LARGEUR || y >= MQ_HAUTEUR) return null;
-        return ctxPisteMaqueen.getImageData(Math.floor(x * MQ_RES), Math.floor(y * MQ_RES), 1, 1).data;
+        return ctxPisteMaqueen.getImageData(Math.round(x), Math.round(y), 1, 1).data;
     }
 
     /** Position d'un capteur (décalage latéral en px) selon la position/cap actuels du robot. */
@@ -16235,7 +15780,7 @@ try {
         robotMaqueenEl.style.left = (MQ.x / MQ_LARGEUR * 100) + '%';
         robotMaqueenEl.style.top = (MQ.y / MQ_HAUTEUR * 100) + '%';
         robotMaqueenEl.style.transform =
-            'translate(-50%, -50%) rotate(' + MQ.cap + 'deg) scale(' + MQ_ECHELLE_ROBOT * facteurSpriteEchelle(robotMaqueenEl) + ')';
+            'translate(-50%, -50%) rotate(' + MQ.cap + 'deg) scale(' + MQ_ECHELLE_ROBOT + ')';
         mettreAJourIndicateursLigneMaqueen();
         if (window.pisteObstaclesMaj) window.pisteObstaclesMaj();   // distance mesuree sur les obstacles
     }
@@ -16318,7 +15863,6 @@ try {
         MQ.x += v * dt * Math.cos(rad);
         MQ.y += v * dt * Math.sin(rad);
         if (window.pisteObstaclesBloquer) window.pisteObstaclesBloquer(MQ, robotMaqueenEl, x0, y0);   // arret au contact d'un obstacle
-        if (window.PisteEchelle) window.PisteEchelle.relief(MQ, x0, y0, ms);   // mode piste : etages, rampes, bascules, chute
         // Surtout ne pas ramener dans [0, 360[ : une transition CSS interpole
         // numeriquement entre l'ancien et le nouvel angle, donc un saut du
         // genre 350 -> 10 (repli) se lirait comme -340 (tour complet a
@@ -16338,7 +15882,6 @@ try {
     }
 
     function reinitialiserMaqueen() {
-        if (window.PisteEchelle) window.PisteEchelle.replacer(MQ, MQ_DEPART);   // relief : au sol (ou sur l'etage) du depart, debout
         // Le cap n'est plus ramene dans [0, 360[ pendant la conduite (voir
         // avancerMaqueen) : le reinitialiser explicitement ici evite qu'il ne
         // grandisse sans fin d'une simulation a l'autre.
@@ -16372,8 +15915,7 @@ try {
         if (decalage === undefined) return false;
         const p = positionCapteurMaqueen(decalage);
         const pix = pixelPisteMaqueen(p.x, p.y);
-        // Ligne noire sur blanc (dec. 2026) : ligne detectee = pixel sombre, comme Kitrobot v2.
-        return !!pix && pix[0] < 100 && pix[1] < 100 && pix[2] < 100;
+        return !!pix && pix[0] > 200 && pix[1] > 200 && pix[2] > 200;
     };
     window.simu_maqueenLigneValeur = function(capteur) {
         const decalage = MQ_DECALAGE_CAPTEUR[capteur];
@@ -16457,10 +15999,10 @@ try {
     // (canevasPisteMaqueen/ctxPisteMaqueen) et le point de départ courant
     // (MQ_DEPART) de la piste active : pas de piste ni de départ à lui.
 
-    let KB_EMPATTEMENT = 20;
+    const KB_EMPATTEMENT = 20;
     const KB_VITESSE_MAX = 70;          // px/s a vitesse moteur 100 (%)
-    let KB_AVANT_CAPTEURS = 12;
-    let KB_DECALAGE_CAPTEUR = { gauche: -8, droit: 8 };
+    const KB_AVANT_CAPTEURS = 12;
+    const KB_DECALAGE_CAPTEUR = { gauche: -8, droit: 8 };
 
     const KB = {
         actif: false,
@@ -16481,7 +16023,7 @@ try {
     /** Lecture d'un pixel du canevas partagé — nom générique, utilisé par les trois robots. */
     function pixelPiste(x, y) {
         if (!ctxPisteMaqueen || x < 0 || y < 0 || x >= MQ_LARGEUR || y >= MQ_HAUTEUR) return null;
-        return ctxPisteMaqueen.getImageData(Math.floor(x * MQ_RES), Math.floor(y * MQ_RES), 1, 1).data;
+        return ctxPisteMaqueen.getImageData(Math.round(x), Math.round(y), 1, 1).data;
     }
 
     function positionCapteurKitrobot(decalageLateral) {
@@ -16499,7 +16041,7 @@ try {
         robotKitrobotEl.style.left = (KB.x / MQ_LARGEUR * 100) + '%';
         robotKitrobotEl.style.top = (KB.y / MQ_HAUTEUR * 100) + '%';
         robotKitrobotEl.style.transform =
-            'translate(-50%, -50%) rotate(' + KB.cap + 'deg) scale(' + MQ_ECHELLE_ROBOT * facteurSpriteEchelle(robotKitrobotEl) + ')';
+            'translate(-50%, -50%) rotate(' + KB.cap + 'deg) scale(' + MQ_ECHELLE_ROBOT + ')';
         mettreAJourIndicateursLigneKitrobot();
         if (window.pisteObstaclesMaj) window.pisteObstaclesMaj();   // distance mesuree sur les obstacles
     }
@@ -16542,7 +16084,6 @@ try {
         KB.x += v * dt * Math.cos(rad);
         KB.y += v * dt * Math.sin(rad);
         if (window.pisteObstaclesBloquer) window.pisteObstaclesBloquer(KB, robotKitrobotEl, x0, y0);   // arret au contact d'un obstacle
-        if (window.PisteEchelle) window.PisteEchelle.relief(KB, x0, y0, ms);   // mode piste : etages, rampes, bascules, chute
         KB.cap += omega * dt * 180 / Math.PI;   // jamais replié dans [0,360[ : voir PIÈGE nº 31 (Maqueen)
         if (robotKitrobotEl) {
             robotKitrobotEl.style.transition =
@@ -16552,7 +16093,6 @@ try {
     }
 
     function reinitialiserKitrobot() {
-        if (window.PisteEchelle) window.PisteEchelle.replacer(KB, MQ_DEPART);   // relief : au sol (ou sur l'etage) du depart, debout
         KB.x = MQ_DEPART.x; KB.y = MQ_DEPART.y; KB.cap = MQ_DEPART.cap;
         KB.vGauche = 0; KB.vDroite = 0;
         deplacerRobotKitrobotInstantanement();
@@ -16666,10 +16206,10 @@ try {
     // même famille de chassis). Deux capteurs de ligne (gauche/droit),
     // comme le vrai jeu de blocs (P13/P14).
 
-    let ML_EMPATTEMENT = 20;
+    const ML_EMPATTEMENT = 20;
     const ML_VITESSE_MAX = 70;
-    let ML_AVANT_CAPTEURS = 12;
-    let ML_DECALAGE_CAPTEUR = { gauche: -8, droit: 8 };
+    const ML_AVANT_CAPTEURS = 12;
+    const ML_DECALAGE_CAPTEUR = { gauche: -8, droit: 8 };
 
     const ML = {
         actif: false,
@@ -16712,7 +16252,7 @@ try {
         robotMaqueenLiteEl.style.left = (ML.x / MQ_LARGEUR * 100) + '%';
         robotMaqueenLiteEl.style.top = (ML.y / MQ_HAUTEUR * 100) + '%';
         robotMaqueenLiteEl.style.transform =
-            'translate(-50%, -50%) rotate(' + ML.cap + 'deg) scale(' + MQ_ECHELLE_ROBOT * facteurSpriteEchelle(robotMaqueenLiteEl) + ')';
+            'translate(-50%, -50%) rotate(' + ML.cap + 'deg) scale(' + MQ_ECHELLE_ROBOT + ')';
         mettreAJourIndicateursLigneMaqueenLite();
         if (window.pisteObstaclesMaj) window.pisteObstaclesMaj();   // distance mesuree sur les obstacles
     }
@@ -16760,7 +16300,6 @@ try {
         ML.x += v * dt * Math.cos(rad);
         ML.y += v * dt * Math.sin(rad);
         if (window.pisteObstaclesBloquer) window.pisteObstaclesBloquer(ML, robotMaqueenLiteEl, x0, y0);   // arret au contact d'un obstacle
-        if (window.PisteEchelle) window.PisteEchelle.relief(ML, x0, y0, ms);   // mode piste : etages, rampes, bascules, chute
         ML.cap += omega * dt * 180 / Math.PI;   // jamais replié dans [0,360[, comme les deux autres robots
         if (robotMaqueenLiteEl) {
             robotMaqueenLiteEl.style.transition =
@@ -16770,7 +16309,6 @@ try {
     }
 
     function reinitialiserMaqueenLite() {
-        if (window.PisteEchelle) window.PisteEchelle.replacer(ML, MQ_DEPART);   // relief : au sol (ou sur l'etage) du depart, debout
         ML.x = MQ_DEPART.x; ML.y = MQ_DEPART.y; ML.cap = MQ_DEPART.cap;
         ML.vGauche = 0; ML.vDroite = 0;
         deplacerRobotMaqueenLiteInstantanement();
@@ -16792,8 +16330,8 @@ try {
         if (decalage === undefined) return 0;
         const p = positionCapteurMaqueenLite(decalage);
         const pix = pixelPiste(p.x, p.y);
-        // Ligne noire sur blanc (dec. 2026) : pixel SOMBRE = sur la ligne, comme les deux autres robots.
-        return (pix && pix[0] < 100 && pix[1] < 100 && pix[2] < 100) ? 1 : 0;
+        // Convention Maqueen (pas Kitrobot) : pixel CLAIR = sur la ligne.
+        return (pix && pix[0] > 150) ? 1 : 0;
     };
     window.simu_mlDel = function(cote, etat) {
         const el = delsSpriteMaqueenLite[cote === 'droit' ? 'droit' : 'gauche'];
@@ -16902,7 +16440,7 @@ try {
     // Taille du sprite en unites de piste (il est affiche en pixels d'ecran, a l'echelle choisie).
     function demiTaillesRobot(el) {
         const k = MQ_LARGEUR / Math.max(1, pisteObstaclesEl ? pisteObstaclesEl.clientWidth : MQ_LARGEUR);
-        const e = (Number(MQ_ECHELLE_ROBOT) || 1) * facteurSpriteEchelle(el);
+        const e = Number(MQ_ECHELLE_ROBOT) || 1;
         return { longueur: (el ? el.offsetWidth : 30) / 2 * e * k, largeur: (el ? el.offsetHeight : 30) / 2 * e * k };
     }
 
@@ -16937,9 +16475,7 @@ try {
             const a = cap + k * 6 * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
             for (const o of obstacles) mini = Math.min(mini, rayonVersObstacle(ox, oy, dx, dy, o));
         }
-        // Piste a l'echelle (mode piste) : U unites par cm au lieu de 2.
-        const unitesParCm = pisteEstEchelle(pisteMaqueenActuelle) && window.PisteEchelle ? window.PisteEchelle.U : PISTE_UNITES_PAR_CM;
-        return Math.min(portee, Math.round(mini / unitesParCm));
+        return Math.min(portee, Math.round(mini / PISTE_UNITES_PAR_CM));
     }
 
     function majDistancesObstacles() {
@@ -17048,39 +16584,6 @@ try {
     window.pisteObstaclesBloquer = bloquerAuxObstacles;
     dessinerObstacles();
 
-    /** Geometrie des trois robots : celle des pistes du panneau, ou leurs dimensions reelles sur une piste a l'echelle. */
-    function appliquerGeometrieRobots() {
-        const echelle = pisteEstEchelle(pisteMaqueenActuelle) && window.PisteEchelle;
-        const u = echelle ? window.PisteEchelle.U : 0;
-        const vers = (o, k) => Object.fromEntries(Object.entries(o).map(([c, v]) => [c, v * k]));
-        const g = GEO_REEL_ROBOTS;
-        MQ_EMPATTEMENT = echelle ? g.maqueen.empattement * u : 20;
-        MQ_AVANT_CAPTEURS = echelle ? g.maqueen.avant * u : 12;
-        MQ_DECALAGE_CAPTEUR = echelle ? vers(g.maqueen.capteurs, u) : { L2: -16, L1: -8, M: 0, R1: 8, R2: 16 };
-        KB_EMPATTEMENT = echelle ? g.kitrobot.empattement * u : 20;
-        KB_AVANT_CAPTEURS = echelle ? g.kitrobot.avant * u : 12;
-        KB_DECALAGE_CAPTEUR = echelle ? vers(g.kitrobot.capteurs, u) : { gauche: -8, droit: 8 };
-        ML_EMPATTEMENT = echelle ? g.maqueenlite.empattement * u : 20;
-        ML_AVANT_CAPTEURS = echelle ? g.maqueenlite.avant * u : 12;
-        ML_DECALAGE_CAPTEUR = echelle ? vers(g.maqueenlite.capteurs, u) : { gauche: -8, droit: 8 };
-        majCurseurLargeurLigne();
-        if (window.PisteEchelle) window.PisteEchelle.majBouton3D();
-        const btnMode = document.getElementById('maqueen-piste-editer');
-        if (btnMode) btnMode.title = echelle ? 'Poser, remplacer, tourner ou retirer des dalles de 25 cm sur « Ma piste »'
-                                              : 'Créer ou modifier une piste personnalisée';
-    }
-    /** Curseur de largeur : en unites de piste sur les pistes du panneau, en cm sur les pistes a l'echelle. */
-    function majCurseurLargeurLigne() {
-        const c = document.getElementById('maqueen-largeur-piste'), v = document.getElementById('maqueen-largeur-piste-val');
-        const unite = document.getElementById('maqueen-largeur-piste-unite');
-        if (!c) return;
-        const echelle = pisteEstEchelle(pisteMaqueenActuelle) && window.PisteEchelle;
-        if (echelle) { c.min = 1; c.max = 5; c.step = 0.5; c.value = window.PisteEchelle.largeurLigne; }
-        else { c.min = 8; c.max = 40; c.step = 1; c.value = MQ_LARGEUR_LIGNE; }
-        if (v) v.textContent = String(c.value).replace('.', ',');
-        if (unite) unite.textContent = echelle ? 'cm' : 'px';
-    }
-
     function rafraichirPisteEtRobots() {
         const panneau = document.getElementById('piste-panneau');
         if (!panneau) return;
@@ -17132,12 +16635,6 @@ try {
             chipsCapteursLigneSpriteMaqueenLite[capteur].classList.toggle('visible', utilisesLite.has(capteur));
         }
         mettreAJourIndicateursLigneMaqueenLite();
-        // Piste a l'echelle : le robot qui vient d'apparaitre prend sa taille reelle (inconnue tant qu'il etait masque).
-        if (pisteEstEchelle(pisteMaqueenActuelle)) {
-            const r = robotSurPiste();
-            if (r) ({ maqueen: deplacerRobotMaqueenInstantanement, kitrobot: deplacerRobotKitrobotInstantanement,
-                      maqueenlite: deplacerRobotMaqueenLiteInstantanement })[robot]();
-        }
 
         Blockly.svgResize(window.workspace);
     }
@@ -17209,12 +16706,6 @@ try {
         if (nom === 'bouton') return boutonPoussoirEnfonce || (caseBoutonPoussoir && caseBoutonPoussoir.checked) ? 1 : 0;
         if (nom === 'lumiere') return curseurLumiere ? Number(curseurLumiere.value) : 512;
         if (nom === 'pir') return casePir && casePir.checked ? 1 : 0;
-        // Capteur cardiaque : rythme du curseur ; pince retiree, aucun battement. Impulsion de 150 ms par battement.
-        if (nom === 'coeur_bpm' || nom === 'coeur') {
-            const bpm = window.rythmeCoeurSimule ? window.rythmeCoeurSimule() : 0;
-            if (nom === 'coeur_bpm') return bpm;
-            return bpm && performance.now() % (60000 / bpm) < 150 ? 1 : 0;
-        }
         return 0;
     };
     /** Buzzer et relais : etat mis en file, comme les LED, pour suivre le rythme du programme. */
@@ -17282,14 +16773,8 @@ try {
     const valeurLargeurPisteMaqueen = document.getElementById('maqueen-largeur-piste-val');
     if (curseurLargeurPisteMaqueen) {
         curseurLargeurPisteMaqueen.addEventListener('input', () => {
-            valeurLargeurPisteMaqueen.textContent = String(curseurLargeurPisteMaqueen.value).replace('.', ',');
-            // Piste a l'echelle : largeur de la ligne en cm, gardee a part (piste-echelle.js).
-            if (pisteEstEchelle(pisteMaqueenActuelle) && window.PisteEchelle) {
-                window.PisteEchelle.definirLargeurLigne(curseurLargeurPisteMaqueen.value);
-                dessinerPisteMaqueen();
-                return;
-            }
             MQ_LARGEUR_LIGNE = Number(curseurLargeurPisteMaqueen.value);
+            valeurLargeurPisteMaqueen.textContent = curseurLargeurPisteMaqueen.value;
             // En édition, l'aperçu a sa propre fonction de dessin (le tracé
             // n'est pas forcément refermé) ; sinon la piste normale suffit.
             if (modeEditionPisteMaqueen) redessinerApercuEditionPisteMaqueen();
@@ -17355,22 +16840,6 @@ try {
         boutonPoussoirGrove.addEventListener('pointerdown', regler(true));
         ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => boutonPoussoirGrove.addEventListener(t, regler(false)));
         if (caseBoutonPoussoir) caseBoutonPoussoir.addEventListener('change', majVisuel);
-    }
-    // Capteur cardiaque (dec. 2026) : curseur 40 a 180 battements/min, case « pince sur l'oreille » ; le coeur dessine bat
-    // au rythme choisi (montage.js le reprend sur le module dessine).
-    const curseurCoeur = document.getElementById('grove-coeur'), casePinceCoeur = document.getElementById('grove-coeur-pince');
-    window.rythmeCoeurSimule = () => (curseurCoeur && (!casePinceCoeur || casePinceCoeur.checked) ? Number(curseurCoeur.value) : 0);
-    if (curseurCoeur) {
-        const valeurCoeur = document.getElementById('grove-coeur-val'), visuelCoeur = document.getElementById('grove-coeur-visuel');
-        const majCoeur = () => {
-            const bpm = window.rythmeCoeurSimule();
-            valeurCoeur.textContent = bpm ? bpm + ' battements/min' : 'pince retirée : aucun battement';
-            visuelCoeur.classList.toggle('bat', bpm > 0);
-            visuelCoeur.style.setProperty('--periode', (bpm ? 60 / bpm : 1).toFixed(3) + 's');
-        };
-        curseurCoeur.addEventListener('input', majCoeur);
-        if (casePinceCoeur) casePinceCoeur.addEventListener('change', majCoeur);
-        majCoeur();
     }
     const visuelPir = document.getElementById('grove-pir-visuel');
     if (visuelPir && casePir) {
@@ -17623,8 +17092,8 @@ try {
             window.simu_playQueue();
         }
         else if (action.type === 'moteur') {
-            // Un arret ne fait pas apparaitre un moteur jamais mis en marche (« arreter les deux moteurs »).
-            if (action.vitesse !== 0 || action.canal in etatMoteurs) etatMoteurs[action.canal] = action.vitesse;
+            etatMoteurs[action.canal] = action.vitesse === 'frein' ? 'frein'
+                : (action.vitesse === 0 ? 'arrêt' : 'vitesse ' + action.vitesse);
             dessinerMoteurs();
             window.simu_playQueue();
         }
@@ -18055,35 +17524,7 @@ try {
         });
     }
 
-    // « Éditer la piste » : editeur en dalles (« Ma piste ») sur une piste a l'echelle, editeur a points ailleurs.
-    if (btnEditerPisteMaqueen) btnEditerPisteMaqueen.addEventListener('click', () => {
-        if (pisteEstEchelle(pisteMaqueenActuelle) && window.PisteEchelle) window.PisteEchelle.editer();
-        else entrerEditionPisteMaqueen();
-    });
-
-    // Relais pour piste-echelle.js (mode piste, editeur en dalles) et piste-3d.js (vue 3D).
-    window.pisteMaqueenApi = {
-        redessiner: dessinerPisteMaqueen,
-        changerPiste: cle => { changerPisteMaqueen(cle); if (selecteurPisteMaqueen) selecteurPisteMaqueen.value = pisteMaqueenActuelle; },
-        pisteActuelle: () => pisteMaqueenActuelle,
-        couleurs: couleursPisteRobotActif,
-        message: afficherEtat,
-        canevas: () => canevasPisteMaqueen,
-        robotActif: robotActifDetecte,
-        etatRobot: () => {
-            const r = robotSurPiste();
-            return r ? { x: r.etat.x, y: r.etat.y, cap: r.etat.cap, z: r.etat.z || 0, tangage: r.etat.tangage || 0, tombe: !!r.etat.tombe,
-                         robot: robotActifDetecte(), longueur: (GEO_REEL_ROBOTS[robotActifDetecte()] || {}).longueur || 10,
-                         echelle: Number(MQ_ECHELLE_ROBOT) || 1 } : null;
-        },
-        obstacles: () => (window.pisteObstaclesTest ? window.pisteObstaclesTest.liste() : []),
-        apresRedimension: () => { deplacerRobotMaqueenInstantanement(); deplacerRobotKitrobotInstantanement(); deplacerRobotMaqueenLiteInstantanement(); },
-    };
-    // Taille de la piste a l'ecran changee (mode piste, panneau elargi) : les robots a l'echelle suivent.
-    const pisteEl = document.getElementById('maqueen-piste');
-    if (pisteEl && window.ResizeObserver) {
-        new ResizeObserver(() => { if (pisteEstEchelle(pisteMaqueenActuelle)) window.pisteMaqueenApi.apresRedimension(); }).observe(pisteEl);
-    }
+    if (btnEditerPisteMaqueen) btnEditerPisteMaqueen.addEventListener('click', entrerEditionPisteMaqueen);
     if (btnTerminerPisteMaqueen) btnTerminerPisteMaqueen.addEventListener('click', terminerEditionPisteMaqueen);
     if (btnAnnulerPisteMaqueen) btnAnnulerPisteMaqueen.addEventListener('click', annulerEditionPisteMaqueen);
     if (btnEffacerPisteMaqueen) btnEffacerPisteMaqueen.addEventListener('click', effacerEditionPisteMaqueen);
@@ -18134,7 +17575,6 @@ try {
             // La position deposee devient le nouveau depart : "Reinitialiser"
             // doit repartir de la, pas annuler le placement choisi.
             MQ_DEPART = { x: etat.x, y: etat.y, cap: MQ_DEPART.cap };
-            if (window.PisteEchelle) window.PisteEchelle.replacer(etat, etat);   // pose a la main : sur le relief, debout
         });
         el.addEventListener('pointercancel', () => { enCours = false; });
     }

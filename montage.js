@@ -45,7 +45,6 @@ const MODULES = [
     { motif: /^grove_bouton_/,                nom: 'Bouton poussoir',       champs: ['BROCHE'], picto: 'bouton' },
     { motif: /^grove_lumiere$/,               nom: 'Capteur de lumière',    champs: ['BROCHE'], picto: 'lumiere' },
     { motif: /^grove_pir$/,                   nom: 'Détecteur de mouvement', champs: ['BROCHE'], picto: 'pir' },
-    { motif: /^grove_coeur_/,                 nom: 'Capteur cardiaque',     champs: ['BROCHE'], picto: 'coeur', large: true },
     { motif: /^grove_buzzer_/,                nom: 'Buzzer',                champs: ['BROCHE'], picto: 'buzzer' },
     { motif: /^grove_mp3_/,                   nom: 'Lecteur MP3',           champs: ['PORT'], picto: 'mp3', large: true },
     { motif: /^grove_relais$/,                nom: 'Relais',                champs: ['BROCHE'], picto: 'relais' },
@@ -93,9 +92,7 @@ const baseExt = ext => String(ext).replace(/\d+$/, '');
 const numeroExt = ext => Number((/(\d+)$/.exec(ext) || [0, 1])[1]);
 const idN = (id, n) => (Number(n) > 1 ? id + '-' + Number(n) : id);
 const numeroBloc = b => (window.numeroModule ? window.numeroModule(b) : '1');
-/** Bloc commun « moteur C.C. » (un.js, dec. 2026) vu comme le bloc de la carte choisie (dfr_moteur, motorbit_moteur...). */
-const typeBloc = b => (window.typeEquivalentMcc ? window.typeEquivalentMcc(b) : b.type);
-const BLOC_EXTENSION = /^(grove_|servo_|dfr_|motorbit_|mcc_|iotbit_|carte_|bitmaker_|pergola_|portail_|porte_|(stopbit|lampbit|accessbit)_cablage$)/;
+const BLOC_EXTENSION = /^(grove_|servo_|dfr_|motorbit_|iotbit_|carte_|bitmaker_|pergola_|portail_|porte_|(stopbit|lampbit|accessbit)_cablage$)/;
 // Lecteur de l'etat en direct (majVivant) quand il differe du dessin : plusieurs capteurs partagent le dessin « puce ».
 const VIVANT = {
     'Capteur de pression': 'pression', 'Capteur COV': 'cov', 'Capteur de gestes': 'gestes', 'Température, humidité': 'th',
@@ -287,7 +284,7 @@ function broches(bloc, champs) {
     DFR0548), comme le dessin et « Cabler automatiquement ». Meme choix de carte que lireMontage. */
 window.montageRegles = () => {
     const types = (window.workspace ? window.workspace.getAllBlocks(false) : [])
-        .filter(b => b.isEnabled() && !(b.getInheritedDisabled && b.getInheritedDisabled())).map(typeBloc);
+        .filter(b => b.isEnabled() && !(b.getInheritedDisabled && b.getInheritedDisabled())).map(b => b.type);
     const dfr = types.some(t => /^dfr_/.test(t));
     const parBloc = types.some(t => t === 'carte_bitmaker' || /^bitmaker_/.test(t)) ? 'bitmaker'
                   : types.includes('carte_grove_shield') ? 'grove' : '';
@@ -306,7 +303,7 @@ function lireMontage() {
     // Blocs desactives (hachures), ou poses dans un bloc desactive : ignores, comme dans le programme envoye a la carte.
     const blocs = (window.workspace ? window.workspace.getAllBlocks(false) : [])
         .filter(b => b.isEnabled() && !(b.getInheritedDisabled && b.getInheritedDisabled()));
-    const types = blocs.map(typeBloc);
+    const types = blocs.map(b => b.type);
     const dfr = types.some(t => /^dfr_/.test(t));
     // Des blocs Motor:bit imposent cette carte, comme ceux de la DFR0548 (celle-ci l'emporte si les deux sont poses).
     // Bloc « carte d'extension : … » ou blocs des LED de la BitMaker (nov. 2026) : ils imposent leur carte, comme les blocs
@@ -324,7 +321,7 @@ function lireMontage() {
     const ajouter = (cle, m) => { if (!modules.has(cle)) { m.id = cle; modules.set(cle, m); } };
 
     for (const b of blocs) {
-        if (dfr && /^dfr_(moteur|moteur_arreter)$/.test(typeBloc(b))) {
+        if (dfr && /^dfr_(moteur|moteur_arreter)$/.test(b.type)) {
             const n = b.getFieldValue('MOTEUR');
             if (!VIS_DFR[n]) continue;
             const [plus, moins] = VIS_DFR[n];
@@ -332,7 +329,7 @@ function lireMontage() {
                 fils: [{ x: dx(plus), y: dy(10), d: [0, 1], c: F.rouge }, { x: dx(moins), y: dy(10), d: [0, 1], c: F.noir }] });
             continue;
         }
-        if (motorbit && /^motorbit_moteur(_arreter)?$/.test(typeBloc(b))) {
+        if (motorbit && /^motorbit_moteur(_arreter)?$/.test(b.type)) {
             const n = b.getFieldValue('MOTEUR');
             if (!VIS_MOTORBIT[n]) continue;
             const [plus, moins] = VIS_MOTORBIT[n];
@@ -428,7 +425,7 @@ function lireMontage() {
             }
             continue;
         }
-        const def = MODULES.find(m => m.motif.test(typeBloc(b)));
+        const def = MODULES.find(m => m.motif.test(b.type));
         if (!def) continue;
         if (def.i2c) {
             // Module dans un bloc « sur le canal n du multiplexeur I2C » : un module par canal (deux LCD sur deux canaux).
@@ -436,13 +433,6 @@ function lireMontage() {
             ajouter(cleI2c, { nom: def.nom, picto: def.picto, large: def.large, etiquette: canal === undefined ? 'I2C' : 'canal ' + canal, i2c: true, canal,
                 fils: iotbit ? filsI2cIotbit() : dfr ? filsI2cDfr() : motorbit ? filsI2cMotorbit() : bitmaker ? filsPortBitmaker('I2C') : filsPort(PORTS_GROVE.I2C), blocs: [] });
             { const mi = modules.get(cleI2c); (mi.blocs = mi.blocs || []).push(b); }   // blocs du module (notice du cablage d'office au depot)
-            // Pilote de moteurs : motoreducteur dessine sur chaque canal utilise (dec. 2026) ; « tous » (bloc commun) : les deux.
-            if (def.picto === 'pilote' && !/_defaut$/.test(b.type)) {
-                const m = modules.get(cleI2c), c = b.getFieldValue('CANAL') || b.getFieldValue('MOTEUR');
-                m.sorties = m.sorties || [];
-                (c === 'tous' ? [1, 2] : [Number(c)]).forEach(n => { if ((n === 1 || n === 2) && !m.sorties.includes(n)) m.sorties.push(n); });
-                if (m.sorties.length) m.large = true;
-            }
             // Pilote 16 servos : servomoteur dessine sur chaque voie ecrite en nombre (voie 0 = P1 ... 15 = P16)
             if (def.picto === 'servo16' && /^grove_pca_(angle|continu)$/.test(b.type)) {
                 const cible = b.getInputTargetBlock('VOIE'), voie = cible && cible.type === 'math_number' ? Number(cible.getFieldValue('NUM')) : NaN;
@@ -813,13 +803,6 @@ function arrivee(m) {
     return { x: m.x + MODULE.l / 2, y: m.y - 6, d: [0, 1] };
 }
 const largeurPcb = m => (m.large ? 150 : 74);
-/** Cosses du motoreducteur (dessin SVG_MOTEUR_TT de un.js, viewBox -1 -1 81 46, cosses en (78,6 ; 15) et (78,6 ; 29)),
-    une fois le dessin imbrique dans 150 x 80 au centre du module (dessinModule). */
-function cossesMoteur(m) {
-    const cx = m.x + MODULE.l / 2, cy = m.y + MODULE.h / 2, k = Math.min(150 / 81, 80 / 46);
-    const x0 = cx - 75 + (150 - 81 * k) / 2, y0 = cy - 40 + (80 - 46 * k) / 2;
-    return [15, 29].map(vy => ({ x: x0 + (78.6 + 1) * k, y: y0 + (vy + 1) * k }));
-}
 
 // ---------- Dessin ----------
 const r = (x, y, l, h, att) => `<rect x="${x}" y="${y}" width="${l}" height="${h}" ${att || ''}/>`;
@@ -1523,12 +1506,6 @@ function dessinerScene(etat) {
                 } else filsDessus += dessinFil(f, { x: p.x, y: p.y, d: fin.d }, 0);
                 points += cercle(p.x, p.y, 3, `fill="${f.c}" stroke="#333" stroke-width="0.8"`);
             });
-            continue;
-        }
-        // Moteur C.C. (motoreducteur jaune, dec. 2026) : le fil rouge arrive sur la cosse du haut, le noir sur celle du bas,
-        // au bout du moteur metallique (a droite du dessin), comme sur le visuel choisi par l'utilisateur.
-        if (m.picto === 'moteur' && window.dessinsMoteursDfr && n === 2) {
-            cossesMoteur(m).forEach((c, i) => { bas += dessinFil(m.fils[i], { x: c.x, y: c.y, d: [-1, 0] }, 0); });
             continue;
         }
         m.fils.forEach((f, i) => { const fil = dessinFil(f, fin, (i - (n - 1) / 2) * 6); if (depuisHub) filsDessus += fil; else bas += fil; });
@@ -2530,23 +2507,7 @@ const LECTEURS = {
         });
         return textes.join(' · ');
     },
-    pilote(g) {
-        // Motoreducteurs du pilote (dec. 2026) : chaque roue suit la vignette de son canal dans « Peripheriques »
-        // (#grove-moteurs, un.js). Le dessin est retourne (scale -1) : le sens affiche est inverse pour tourner juste.
-        const z = $('grove-moteurs');
-        const moteurs = $$('.mv-moteur-cc', g);
-        if (!moteurs.length) return z ? z.textContent.trim() : '';
-        return moteurs.map(mg => {
-            const el = z && z.querySelector(`[data-cle="${mg.dataset.canal}"]`), roue = mg.querySelector('.dfr-roue');
-            const source = el && el.querySelector('.dfr-roue'), tourne = !!source && source.classList.contains('tourne');
-            if (roue) {
-                roue.classList.toggle('tourne', tourne);
-                roue.classList.toggle('inverse', tourne && !source.classList.contains('inverse'));
-                if (source) roue.style.setProperty('--duree', source.style.getPropertyValue('--duree') || '1s');
-            }
-            return el ? el.querySelector('.dfr-nom').textContent : 'CH' + mg.dataset.canal + ' · arrêt';
-        }).join(' · ');
-    },
+    pilote() { const z = $('grove-moteurs'); return z ? z.textContent.trim() : ''; },
 
     // Capteurs : la valeur reglee dans « Peripheriques » (curseurs, cases), avec son unite.
     ultrason: () => texteDe('grove-distance-val') + ' cm',
@@ -2565,15 +2526,6 @@ const LECTEURS = {
         if (g.querySelector('.mv-appui')) allumerPir(g, vu);   // dessin du modele : cercle vert autour de la lentille
         else g.querySelector('.mv-pir').setAttribute('fill', vu ? '#ffe08a' : '#f4f4f4');
         return vu ? 'mouvement détecté' : 'rien ne bouge';
-    },
-    coeur(g) {
-        // Capteur cardiaque (dec. 2026) : le coeur du couvercle bat au rythme de « Peripheriques » (sans pince : immobile).
-        const bpm = window.rythmeCoeurSimule ? window.rythmeCoeurSimule() : 0, coeur = g.querySelector('.mv-coeur');
-        if (coeur) {
-            coeur.classList.toggle('bat', bpm > 0);
-            coeur.style.setProperty('--periode', (bpm ? 60 / bpm : 1).toFixed(3) + 's');
-        }
-        return bpm ? bpm + ' battements/min' : 'pince retirée';
     },
     th: () => texteDe('grove-temp-val') + ' °C · ' + texteDe('grove-humi-val') + ' %',
     co2: () => texteDe('grove-co2-val') + ' ppm',
@@ -2711,127 +2663,6 @@ function choisirGeste(x, y) {
     if (premier) premier.focus();
 }
 
-// Capteur cardiaque (dec. 2026) : un clic sur le module, sans le deplacer, ouvre une petite fenetre de reglage : rythme
-// de 40 a 180 battements/min et case « pince sur l'oreille ». Elle pilote le curseur et la case de « Peripheriques »
-// (memes valeurs, meme simulation). Echap ou un clic a cote la ferme.
-function reglerCoeur(x, y) {
-    const curseur = $('grove-coeur'), pince = $('grove-coeur-pince');
-    if (!curseur) return;
-    const ancien = document.getElementById('menu-couleur-module');
-    if (ancien) ancien.remove();
-    const menu = document.createElement('div');
-    menu.id = 'menu-couleur-module';
-    menu.className = 'tb-dropdown-menu visible reglage-coeur';
-    menu.setAttribute('role', 'dialog');
-    menu.setAttribute('aria-label', 'Rythme cardiaque');
-    menu.innerHTML = '<div class="menu-titre">Rythme cardiaque</div>' +
-        `<div class="reglage-ligne"><span aria-hidden="true">40</span><input type="range" min="40" max="180" value="${curseur.value}" ` +
-        `aria-label="Fréquence cardiaque (40 à 180 battements/min)"><span aria-hidden="true">180</span></div>` +
-        '<output class="reglage-valeur" aria-live="polite"></output>' +
-        `<label class="reglage-case"><input type="checkbox" ${!pince || pince.checked ? 'checked' : ''}> pince sur l'oreille</label>`;
-    menu.style.cssText = `position:fixed;left:${Math.min(x, window.innerWidth - 250)}px;top:${Math.min(y, window.innerHeight - 150)}px;z-index:200200;`;
-    document.body.appendChild(menu);
-    const r = menu.querySelector('input[type=range]'), c = menu.querySelector('input[type=checkbox]'), sortie = menu.querySelector('output');
-    const maj = () => {
-        sortie.textContent = c.checked ? r.value + ' battements/min' : 'pince retirée : aucun battement';
-        r.disabled = !c.checked;
-    };
-    r.addEventListener('input', () => {
-        curseur.value = r.value;
-        curseur.dispatchEvent(new Event('input', { bubbles: true }));
-        maj();
-        majVivant();
-    });
-    c.addEventListener('change', () => {
-        if (pince) { pince.checked = c.checked; pince.dispatchEvent(new Event('change', { bubbles: true })); }
-        maj();
-        majVivant();
-    });
-    maj();
-    const fermer = () => { menu.remove(); document.removeEventListener('pointerdown', dehors, true); document.removeEventListener('keydown', clavier, true); };
-    const dehors = e => { if (!menu.contains(e.target)) fermer(); };
-    const clavier = e => { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } };
-    setTimeout(() => { document.addEventListener('pointerdown', dehors, true); document.addEventListener('keydown', clavier, true); }, 0);
-    r.focus();
-}
-
-// ---------- Loupe des ecrans (dec. 2026, demande de l'utilisateur, maquette A) ----------
-// Souris sur un afficheur (OLED, LCD 16x2, LCD RGB, 4 chiffres) : une bulle au-dessus du module montre son ecran
-// agrandi, recopie du dessin toutes les 150 ms (il suit la simulation). Sur ecran tactile : appui maintenu.
-// Masquee pendant un deplacement de module ou quand le pointeur s'eloigne.
-const ECRANS_LOUPE = '.mv-oled, .mv-lcd-fond, .mv-lcd-vitre, .mv-4d-affichage';
-let loupe = null, loupeId = null, loupeMinuterie = null;
-function ecranDuModule(g) { return g && g.querySelector(ECRANS_LOUPE); }
-function cacherLoupe() {
-    loupeId = null;
-    clearInterval(loupeMinuterie);
-    loupeMinuterie = null;
-    if (loupe) loupe.hidden = true;
-}
-function majLoupe() {
-    const g = loupeId && svgBas.querySelector(`.montage-module[data-id="${CSS.escape(loupeId)}"]`), ecran = ecranDuModule(g);
-    if (!ecran || !svgBas.getClientRects().length || cadreVue().classList.contains('module-deplace')) { cacherLoupe(); return; }
-    // Cadre de l'ecran dans le repere de svgBas (le module peut etre deplace) ; position de la bulle a l'ecran.
-    const b = ecran.getBBox(), m = svgBas.getScreenCTM().inverse().multiply(ecran.getScreenCTM());
-    const coins = [[b.x, b.y], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
-    const vx = Math.min(coins[0].x, coins[1].x), vy = Math.min(coins[0].y, coins[1].y);
-    const vl = Math.abs(coins[1].x - coins[0].x), vh = Math.abs(coins[1].y - coins[0].y);
-    if (!vl || !vh) { cacherLoupe(); return; }
-    const r = ecran.getBoundingClientRect();
-    const largeur = Math.round(Math.max(240, Math.min(440, r.width * 4))), hauteur = Math.round(largeur * vh / vl);
-    const svg = loupe.querySelector('svg');
-    svg.setAttribute('viewBox', `${vx} ${vy} ${vl} ${vh}`);
-    svg.setAttribute('width', largeur);
-    svg.setAttribute('height', hauteur);
-    svg.replaceChildren(g.cloneNode(true));
-    loupe.hidden = false;
-    const marge = 14, totalH = hauteur + 6 + 10;
-    let gauche = r.left + r.width / 2 - largeur / 2 - 3;
-    gauche = Math.max(8, Math.min(document.documentElement.clientWidth - largeur - 12 - 8, gauche));   // 12 = bord et marge interieure
-    const dessous = r.top - totalH - marge < 8;
-    loupe.classList.toggle('dessous', dessous);
-    loupe.style.left = gauche + 'px';
-    loupe.style.top = (dessous ? r.bottom + marge : r.top - totalH - marge + 10) + 'px';
-    loupe.style.setProperty('--fleche', Math.max(16, Math.min(largeur - 16, r.left + r.width / 2 - gauche)) + 'px');
-}
-function montrerLoupe(g) {
-    if (!ecranDuModule(g)) { cacherLoupe(); return; }
-    if (!loupe) {
-        loupe = document.createElement('div');
-        loupe.id = 'montage-loupe';
-        loupe.setAttribute('aria-hidden', 'true');
-        loupe.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>';
-        document.body.appendChild(loupe);
-    }
-    if (loupeId === g.dataset.id && !loupe.hidden) return;
-    loupeId = g.dataset.id;
-    majLoupe();
-    clearInterval(loupeMinuterie);
-    loupeMinuterie = setInterval(majLoupe, 150);
-}
-function installerLoupe() {
-    let appui = null;
-    svgBas.addEventListener('pointermove', e => {
-        if (e.pointerType === 'touch') return;
-        const g = e.target.closest('.montage-module');
-        if (g && ecranDuModule(g) && !cadreVue().classList.contains('module-deplace')) montrerLoupe(g);
-        else if (loupeId) cacherLoupe();
-    });
-    svgBas.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') cacherLoupe(); });
-    // Tactile : appui maintenu 0,4 s sur l'afficheur ; la loupe part quand le doigt se leve.
-    svgBas.addEventListener('pointerdown', e => {
-        if (e.pointerType !== 'touch') { cacherLoupe(); return; }
-        const g = e.target.closest('.montage-module');
-        if (!ecranDuModule(g)) return;
-        clearTimeout(appui);
-        appui = setTimeout(() => montrerLoupe(g), 400);
-    });
-    const finAppui = () => { clearTimeout(appui); if (loupeId) cacherLoupe(); };
-    ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { if (e.pointerType === 'touch') finAppui(); }));
-    window.addEventListener('scroll', cacherLoupe, true);
-    cadreVue().addEventListener('wheel', cacherLoupe, { passive: true });
-}
-
 function installerDeplacement() {
     svgBas.addEventListener('pointerdown', e => {
         const g = e.target.closest('.montage-module');
@@ -2858,7 +2689,6 @@ function installerDeplacement() {
             const def = DESSINS_MODULES[m.picto];
             if (!bouge && ev.type === 'pointerup' && def && def.couleurs) choisirCouleur(id, ev.clientX, ev.clientY);
             if (!bouge && ev.type === 'pointerup' && def && def.gestes) choisirGeste(ev.clientX, ev.clientY);
-            if (!bouge && ev.type === 'pointerup' && def && def.rythme) reglerCoeur(ev.clientX, ev.clientY);
             document.removeEventListener('pointermove', bouger);
             document.removeEventListener('pointerup', finir);
             document.removeEventListener('pointercancel', finir);
@@ -3102,7 +2932,7 @@ function majVivant() {
 // titre « Reglages des capteurs », qui la replie ou la deplie (memorise, depliee par defaut). Les sections
 // cachees restent a jour (un.js) : le montage les recopie.
 const SECTIONS_REGLAGES = ['grove-sec-ultrason', 'grove-sec-joystick', 'grove-sec-potentiometre', 'grove-sec-bouton',
-    'grove-sec-lumiere', 'grove-sec-pir', 'grove-sec-coeur', 'grove-sec-pression', 'grove-sec-cov', 'grove-sec-gestes', 'grove-sec-th',
+    'grove-sec-lumiere', 'grove-sec-pir', 'grove-sec-pression', 'grove-sec-cov', 'grove-sec-gestes', 'grove-sec-th',
     'grove-sec-co2', 'grove-sec-couleur', 'grove-sec-radio'];
 // Extensions Kitronik : hors du volet repliable, toujours visibles (index.html les place avant le volet).
 const SECTIONS_EXTENSIONS = ['grove-sec-kitronik', 'grove-sec-stopbit', 'grove-sec-lampbit', 'grove-sec-accessbit', 'grove-sec-maquettes', 'grove-sec-pergola', 'grove-sec-portail', 'grove-sec-porte', 'grove-sec-iotbit'];
@@ -3396,7 +3226,6 @@ function installer() {
     setInterval(() => { if (mode !== 'carte' && document.visibilityState === 'visible') majVivant(); }, 200);
     installerAppuis();
     installerDeplacement();
-    installerLoupe();
     installerTableau();
     installerCablageAuDepot();
     redessiner();
