@@ -42,6 +42,8 @@ const CLE_ACTIVE = 'seance_active_v1';
 const CLE_BROUILLON = 'seance_brouillon_v1';
 const $ = (sel, racine = document) => racine.querySelector(sel);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Classe visee par un niveau (« classe » de exercices.json, dec. 2026) : pastille a cote du titre du niveau.
+const badgeClasse = n => n && n.classe ? ' <span class="ex-classe" title="Classe visée : ' + esc(n.classe) + '">' + esc(n.classe) + '</span>' : '';
 const moteur = () => window.exercicesSeance;
 // Types de blocs ignores pour le controle automatique « memes blocs que la solution » : structure et valeurs simples.
 const BLOCS_NEUTRES = ['au_demarrage', 'boucle_infinie', 'math_number', 'text', 'logic_boolean', 'variables_get'];
@@ -441,7 +443,7 @@ async function htmlCreer() {
         '<textarea id="se-groupes" rows="4" spellcheck="false" placeholder="Groupe 1 : Léa, Tom">' + esc(brouillon.groupes) + '</textarea>';
     h += '<h3>Exercices de la banque <small>' + choisis.size + ' choisi' + (choisis.size > 1 ? 's' : '') + '</small></h3>';
     for (const n of b.niveaux || []) {
-        h += '<div class="se-niveau"><b>' + esc(n.titre) + '</b> <button class="se-petit" data-a="tout-niveau" data-niveau="' + esc(n.id) + '">tout</button>' +
+        h += '<div class="se-niveau"><b>' + esc(n.titre) + '</b>' + badgeClasse(n) + ' <button class="se-petit" data-a="tout-niveau" data-niveau="' + esc(n.id) + '">tout</button>' +
             '<div class="se-cases">' + n.exercices.map(e => '<label title="' + esc(e.consigne) + '"><input type="checkbox" data-exo="' + esc(e.id) + '"' +
             (choisis.has(e.id) ? ' checked' : '') + '> ' + esc(e.id) + ' · ' + esc(e.titre) + '</label>').join('') + '</div></div>';
     }

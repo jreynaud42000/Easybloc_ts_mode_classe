@@ -1,11 +1,12 @@
 {
   "titre": "Exercices pas à pas",
-  "aide_enseignant": "Ce fichier se modifie avec un éditeur de texte. Chaque exercice a : id (unique, ne plus le changer une fois utilisé : la progression des élèves s'y rattache), titre, consigne, indices (3, du plus vague au plus précis), regle (voir ci-dessous), solution (blocs au format Blockly, facultatif) et points (facultatif, 1 par défaut). Règle = un bloc à trouver : bloc (type ou liste de types), champ {NOM: valeur}, dans [types du bloc racine], ancetre (type d'un bloc parent), contient (bloc ou liste de blocs à trouver à l'intérieur), min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, leds_min, texte_sauf. Plusieurs règles se combinent avec tous: [...] ou ou: [...]. Niveau lié à des extensions (nov. 2026) : « extensions » [noms des extensions, ex. \"STOP:bit\"] le propose seulement quand elles sont toutes ajoutées (Fichier > Extensions) ; « independant »: true ouvre son premier exercice sans avoir fini les niveaux précédents. Kit pergola (déc. 2026) : niveau « ts1 », extension « Pergola ». Kit portail à bras articulé (déc. 2026) : niveau « ts2 », extension « Portail » ; « G5 » part d'un programme en panne à réparer. Vue Réseau (nov. 2026) : « regle » {\"reseau\": …} vérifie le plan (appareils_min {type: n}, ping {de, vers}, web {de, vers}, sans_conflit, carte_associee, page_sauf) et ce qui s'y est vraiment passé (ping_envoye / web_envoye {de, vers}, ts_recu, mqtt_publie {sujet}, mqtt_remis {sujet, carte}) ; un appareil se désigne par son nom ou par « type:microbit » ; « depart_reseau » et « solution_reseau » posent un plan, « ouvrir_reseau »: true ouvre la vue Un niveau peut porter apres (id d'un exercice) : il s'ouvre dès que cet exercice est fait, indépendamment des niveaux voisins (niveaux 9 à 12, un par robot, ouverts après l'exercice 8.4).",
+  "aide_enseignant": "Ce fichier se modifie avec un éditeur de texte. Chaque exercice a : id (unique, ne plus le changer une fois utilisé : la progression des élèves s'y rattache), titre, consigne, indices (3, du plus vague au plus précis), regle (voir ci-dessous), solution (blocs au format Blockly, facultatif) et points (facultatif, 1 par défaut). Règle = un bloc à trouver : bloc (type ou liste de types), champ {NOM: valeur}, dans [types du bloc racine], ancetre (type d'un bloc parent), contient (bloc ou liste de blocs à trouver à l'intérieur), min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, leds_min, texte_sauf. Plusieurs règles se combinent avec tous: [...] ou ou: [...]. Niveau lié à des extensions (nov. 2026) : « extensions » [noms des extensions, ex. \"STOP:bit\"] le propose seulement quand elles sont toutes ajoutées (Fichier > Extensions) ; « independant »: true ouvre son premier exercice sans avoir fini les niveaux précédents. Kit pergola (déc. 2026) : niveau « ts1 », extension « Pergola ». Kit portail à bras articulé (déc. 2026) : niveau « ts2 », extension « Portail » ; « G5 » part d'un programme en panne à réparer. Vue Réseau (nov. 2026) : « regle » {\"reseau\": …} vérifie le plan (appareils_min {type: n}, ping {de, vers}, web {de, vers}, sans_conflit, carte_associee, page_sauf) et ce qui s'y est vraiment passé (ping_envoye / web_envoye {de, vers}, ts_recu, mqtt_publie {sujet}, mqtt_remis {sujet, carte}) ; un appareil se désigne par son nom ou par « type:microbit » ; « depart_reseau » et « solution_reseau » posent un plan, « ouvrir_reseau »: true ouvre la vue Un niveau peut porter apres (id d'un exercice) : il s'ouvre dès que cet exercice est fait, indépendamment des niveaux voisins (niveaux 9 à 12, un par robot, ouverts après l'exercice 8.4). « classe » (déc. 2026) : classe visée par le niveau (5e, 4e, 3e…), affichée dans la liste des exercices et dans l'Espace enseignant. Séries A à D (Mode classe, déc. 2026, d'après le projet de programme de technologie du cycle 4) : A part d'un programme fourni à lire et modifier (5e), B calcule et décide (opérateurs, booléen, mot), C structure un programme (fonctions, des blocs à Python, 3e), D entraîne et utilise un modèle d'IA (3e) ; l'entraînement du modèle et l'analyse du biais (D.3) sont à vérifier par l'enseignant.",
   "niveaux": [
     {
       "id": "n1",
       "titre": "Niveau 1 — Premiers pas",
       "notion": "Afficher quelque chose sur la carte",
+      "classe": "5e",
       "exercices": [
         {
           "id": "1.1",
@@ -73,6 +74,7 @@
       "id": "n2",
       "titre": "Niveau 2 — Le temps",
       "notion": "Attendre et répéter",
+      "classe": "5e",
       "exercices": [
         {
           "id": "2.1",
@@ -147,6 +149,7 @@
       "id": "n3",
       "titre": "Niveau 3 — Les boutons et la carte",
       "notion": "Réagir à une action",
+      "classe": "5e-4e",
       "exercices": [
         {
           "id": "3.1",
@@ -239,6 +242,7 @@
       "id": "n4",
       "titre": "Niveau 4 — Décider et mémoriser",
       "notion": "Variables, conditions et hasard",
+      "classe": "5e",
       "exercices": [
         {
           "id": "4.1",
@@ -319,6 +323,7 @@
       "id": "n5",
       "titre": "Niveau 5 — Capteurs et projets",
       "notion": "Mesurer, communiquer, créer",
+      "classe": "5e-4e",
       "exercices": [
         {
           "id": "5.1",
@@ -418,6 +423,7 @@
       "id": "n6",
       "titre": "Niveau 6 — Modules Grove",
       "notion": "Brancher des modules sur la carte Grove et les programmer",
+      "classe": "4e",
       "exercices": [
         {
           "id": "6.1",
@@ -521,6 +527,7 @@
       "id": "n7",
       "titre": "Niveau 7 — Cartes d'extension",
       "notion": "Piloter des moteurs, des servos et des LED avec la DFR0548, la Motor:bit ou la BitMaker V2",
+      "classe": "4e",
       "exercices": [
         {
           "id": "7.1",
@@ -588,6 +595,7 @@
       "id": "n8",
       "titre": "Niveau 8 — Aller plus loin",
       "notion": "Listes, fonctions, textes et graphique",
+      "classe": "4e-3e",
       "exercices": [
         {
           "id": "8.1",
@@ -641,9 +649,224 @@
       ]
     },
     {
+      "id": "sA",
+      "titre": "Série A — Lire et modifier un programme",
+      "notion": "Analyser un programme fourni et changer ses paramètres",
+      "classe": "5e",
+      "independant": true,
+      "exercices": [
+        {
+          "id": "A.1",
+          "titre": "Le cœur plus rapide",
+          "consigne": "Ce programme fait clignoter un cœur. Lis-le et lance la simulation, puis modifie-le pour que le cœur clignote deux fois plus vite : allumé 0,5 seconde, éteint 0,5 seconde.",
+          "indices": ["Repère les blocs qui règlent la durée : ce sont les blocs « attendre ».", "Deux fois plus vite, c'est une durée deux fois plus courte : la moitié d'une seconde.", "Dans les deux blocs « attendre », remplace 1 par 0,5 (ou choisis « ms » et écris 500)."],
+          "depart": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HEART"}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 1}}}}, "next": {"block": {"type": "effacer_ecran", "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 1}}}}}}}}}}}}}}}, "x": 40, "y": 40}]},
+          "regle": {"tous": [{"bloc": "boucle_infinie", "contient": ["afficher_icone", "effacer_ecran"]}, {"ou": [{"bloc": "attendre_temps", "ancetre": "boucle_infinie", "champ": {"UNITE": "s"}, "entrees": {"TEMPS": 0.5}, "min": 2}, {"bloc": "attendre_temps", "ancetre": "boucle_infinie", "champ": {"UNITE": "ms"}, "entrees": {"TEMPS": 500}, "min": 2}]}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HEART"}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 0.5}}}}, "next": {"block": {"type": "effacer_ecran", "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 0.5}}}}}}}}}}}}}}}, "x": 40, "y": 40}]}
+        },
+        {
+          "id": "A.2",
+          "titre": "Cinq clignotements",
+          "consigne": "Au démarrage, ce programme fait clignoter un sourire 3 fois. Modifie-le pour qu'il clignote 5 fois.",
+          "indices": ["Cherche le bloc qui décide combien de fois les instructions sont répétées.", "C'est le bloc « répéter … fois » : le nombre se change directement dans le bloc.", "Dans « répéter 3 fois », remplace 3 par 5."],
+          "depart": {"blocks": [{"type": "au_demarrage", "inputs": {"DO": {"block": {"type": "controls_repeat_ext", "inputs": {"TIMES": {"block": {"type": "math_number", "fields": {"NUM": 3}}}, "DO": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HAPPY"}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 0.5}}}}, "next": {"block": {"type": "effacer_ecran", "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 0.5}}}}}}}}}}}}}}}}, "next": {"block": {"type": "boucle_infinie"}}, "x": 40, "y": 40}]},
+          "regle": {"bloc": "controls_repeat_ext", "entrees": {"TIMES": 5}, "contient": ["afficher_icone"]},
+          "solution": {"blocks": [{"type": "au_demarrage", "inputs": {"DO": {"block": {"type": "controls_repeat_ext", "inputs": {"TIMES": {"block": {"type": "math_number", "fields": {"NUM": 5}}}, "DO": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HAPPY"}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 0.5}}}}, "next": {"block": {"type": "effacer_ecran", "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 0.5}}}}}}}}}}}}}}}}, "next": {"block": {"type": "boucle_infinie"}}, "x": 40, "y": 40}]}
+        },
+        {
+          "id": "A.3",
+          "titre": "Une veilleuse plus sensible",
+          "consigne": "Cette veilleuse affiche un cœur quand la lumière est inférieure à 50. Elle s'allume trop tard : modifie le seuil pour qu'elle s'allume dès que la lumière passe sous 100.",
+          "indices": ["Le seuil est le nombre auquel on compare la mesure de lumière.", "Il se trouve dans le bloc de comparaison « < », à l'intérieur du « si ».", "Dans « niveau d'intensité lumineuse < 50 », remplace 50 par 100."],
+          "depart": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "controls_if", "inputs": {"IF0": {"block": {"type": "logic_compare", "fields": {"OP": "LT"}, "inputs": {"A": {"block": {"type": "capteur_luminosite"}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 50}}}}}}, "DO0": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HEART"}}}, "ELSE": {"block": {"type": "effacer_ecran"}}}, "extraState": {"hasElse": true}}}}}}, "x": 40, "y": 40}]},
+          "regle": {"bloc": "controls_if", "ancetre": "boucle_infinie", "contient": ["capteur_luminosite", {"bloc": "logic_compare", "entrees": {"B": 100}}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "controls_if", "inputs": {"IF0": {"block": {"type": "logic_compare", "fields": {"OP": "LT"}, "inputs": {"A": {"block": {"type": "capteur_luminosite"}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 100}}}}}}, "DO0": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HEART"}}}, "ELSE": {"block": {"type": "effacer_ecran"}}}, "extraState": {"hasElse": true}}}}}}, "x": 40, "y": 40}]}
+        },
+        {
+          "id": "A.4",
+          "titre": "Deux points par appui",
+          "consigne": "Ce compteur ajoute 1 point à chaque appui sur le bouton A. Modifie-le pour qu'il ajoute 2 points à chaque appui.",
+          "indices": ["Repère le bloc qui change la valeur de la variable « points ».", "C'est le bloc « incrémenter points de 1 », sous « lorsque le bouton A est pressé ».", "Dans « incrémenter points de 1 », remplace 1 par 2."],
+          "depart": {"blocks": [{"type": "au_demarrage", "inputs": {"DO": {"block": {"type": "variables_set", "fields": {"VAR": {"id": "vp"}}, "inputs": {"VALUE": {"block": {"type": "math_number", "fields": {"NUM": 0}}}}}}}, "next": {"block": {"type": "boucle_infinie"}}, "x": 40, "y": 40}, {"type": "lorsque_bouton", "fields": {"BOUTON": "a"}, "inputs": {"DO": {"block": {"type": "math_change", "fields": {"VAR": {"id": "vp"}}, "inputs": {"DELTA": {"block": {"type": "math_number", "fields": {"NUM": 1}}}}, "next": {"block": {"type": "afficher_valeur", "inputs": {"VALEUR": {"block": {"type": "variables_get", "fields": {"VAR": {"id": "vp"}}}}}}}}}}, "x": 40, "y": 260}], "variables": [{"name": "points", "id": "vp"}]},
+          "regle": {"bloc": "math_change", "dans": ["lorsque_bouton"], "entrees": {"DELTA": 2}},
+          "solution": {"blocks": [{"type": "au_demarrage", "inputs": {"DO": {"block": {"type": "variables_set", "fields": {"VAR": {"id": "vp"}}, "inputs": {"VALUE": {"block": {"type": "math_number", "fields": {"NUM": 0}}}}}}}, "next": {"block": {"type": "boucle_infinie"}}, "x": 40, "y": 40}, {"type": "lorsque_bouton", "fields": {"BOUTON": "a"}, "inputs": {"DO": {"block": {"type": "math_change", "fields": {"VAR": {"id": "vp"}}, "inputs": {"DELTA": {"block": {"type": "math_number", "fields": {"NUM": 2}}}}, "next": {"block": {"type": "afficher_valeur", "inputs": {"VALEUR": {"block": {"type": "variables_get", "fields": {"VAR": {"id": "vp"}}}}}}}}}}, "x": 40, "y": 260}], "variables": [{"name": "points", "id": "vp"}]}
+        },
+        {
+          "id": "A.5",
+          "titre": "Le Maqueen ralentit",
+          "consigne": "Ce Maqueen Plus roule à pleine vitesse (255). Pour la sécurité, modifie le programme pour que ses deux moteurs tournent à la vitesse 100.",
+          "indices": ["La vitesse des moteurs est un nombre placé dans le bloc moteur du Maqueen.", "Elle va de -255 (marche arrière) à 255 (pleine vitesse en avant).", "Dans « moteur les deux à 255 », remplace 255 par 100."],
+          "depart": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "maqueen_moteur", "fields": {"COTE": "les_deux"}, "inputs": {"VITESSE": {"block": {"type": "math_number", "fields": {"NUM": 255}}}}}}}}}, "x": 40, "y": 40}]},
+          "regle": {"bloc": "maqueen_moteur", "champ": {"COTE": "les_deux"}, "entrees": {"VITESSE": 100}},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "maqueen_moteur", "fields": {"COTE": "les_deux"}, "inputs": {"VITESSE": {"block": {"type": "math_number", "fields": {"NUM": 100}}}}}}}}}, "x": 40, "y": 40}]}
+        },
+        {
+          "id": "A.6",
+          "titre": "Dépannage : l'alarme muette",
+          "points": 2,
+          "consigne": "Cette alarme doit sonner quand on éclaire fortement la carte (lumière supérieure à 200), mais elle ne sonne jamais. Lance la simulation, fais varier la lumière, trouve l'erreur et répare le programme.",
+          "indices": ["Observe la valeur de la lumière dans le simulateur : jusqu'où peut-elle monter ?", "Le niveau de lumière de la carte va de 0 à 255 : la condition « > 300 » n'est donc jamais vraie.", "Dans la comparaison, remplace 300 par 200."],
+          "depart": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "controls_if", "inputs": {"IF0": {"block": {"type": "logic_compare", "fields": {"OP": "GT"}, "inputs": {"A": {"block": {"type": "capteur_luminosite"}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 300}}}}}}, "DO0": {"block": {"type": "audio_jouer", "fields": {"SON": "HELLO"}}}}}}}}}, "x": 40, "y": 40}]},
+          "regle": {"bloc": "controls_if", "contient": ["capteur_luminosite", "audio_jouer", {"bloc": "logic_compare", "champ": {"OP": "GT"}, "entrees": {"B": 200}}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "controls_if", "inputs": {"IF0": {"block": {"type": "logic_compare", "fields": {"OP": "GT"}, "inputs": {"A": {"block": {"type": "capteur_luminosite"}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 200}}}}}}, "DO0": {"block": {"type": "audio_jouer", "fields": {"SON": "HELLO"}}}}}}}}}, "x": 40, "y": 40}]}
+        }
+      ]
+    },
+    {
+      "id": "sB",
+      "titre": "Série B — Calculer et décider",
+      "notion": "Opérateurs arithmétiques et logiques, types de données",
+      "classe": "5e-4e",
+      "independant": true,
+      "exercices": [
+        {
+          "id": "B.1",
+          "titre": "Degrés Fahrenheit",
+          "consigne": "Aux États-Unis, la température se donne en degrés Fahrenheit. Affiche en continu la température de la carte convertie en Fahrenheit : température × 9 ÷ 5 + 32.",
+          "indices": ["Les opérations (+, −, ×, ÷) sont dans la catégorie « Maths ».", "Les blocs de calcul s'emboîtent : on calcule d'abord température × 9, puis on divise par 5, puis on ajoute 32.", "Dans « répéter indéfiniment » : « matrice LED : afficher » ((« température » × 9) ÷ 5) + 32, puis « attendre 1 seconde »."],
+          "regle": {"bloc": ["afficher_valeur", "faire_defiler"], "contient": ["capteur_temperature", {"bloc": "math_arithmetic", "champ": {"OP": "MULTIPLY"}}, {"bloc": "math_arithmetic", "champ": {"OP": "ADD"}}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "afficher_valeur", "inputs": {"VALEUR": {"block": {"type": "math_arithmetic", "fields": {"OP": "ADD"}, "inputs": {"A": {"block": {"type": "math_arithmetic", "fields": {"OP": "DIVIDE"}, "inputs": {"A": {"block": {"type": "math_arithmetic", "fields": {"OP": "MULTIPLY"}, "inputs": {"A": {"block": {"type": "capteur_temperature"}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 9}}}}}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 5}}}}}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 32}}}}}}}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 1}}}}}}}}}}}, "x": 40, "y": 40}]}
+        },
+        {
+          "id": "B.2",
+          "titre": "La moyenne de deux mesures",
+          "consigne": "Le bouton A mémorise une première mesure de lumière, le bouton B une deuxième. Les boutons A+B affichent la moyenne des deux mesures.",
+          "indices": ["Crée deux variables, « mesure1 » et « mesure2 » (catégorie « Variables »).", "La moyenne de deux nombres, c'est leur somme divisée par 2 : il faut un bloc « + » et un bloc « ÷ ».", "A : « définir mesure1 à niveau d'intensité lumineuse » ; B : pareil avec « mesure2 » ; A+B : afficher (mesure1 + mesure2) ÷ 2."],
+          "regle": {"tous": [{"bloc": "variables_set", "contient": "capteur_luminosite", "min": 2}, {"bloc": ["afficher_valeur", "faire_defiler"], "contient": [{"bloc": "math_arithmetic", "champ": {"OP": "ADD"}}, {"bloc": "math_arithmetic", "champ": {"OP": "DIVIDE"}}]}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie"}}, "x": 40, "y": 40}, {"type": "lorsque_bouton", "fields": {"BOUTON": "a"}, "inputs": {"DO": {"block": {"type": "variables_set", "fields": {"VAR": {"id": "vm1"}}, "inputs": {"VALUE": {"block": {"type": "capteur_luminosite"}}}, "next": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HAPPY"}}}}}}, "x": 40, "y": 200}, {"type": "lorsque_bouton", "fields": {"BOUTON": "b"}, "inputs": {"DO": {"block": {"type": "variables_set", "fields": {"VAR": {"id": "vm2"}}, "inputs": {"VALUE": {"block": {"type": "capteur_luminosite"}}}, "next": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HAPPY"}}}}}}, "x": 40, "y": 320}, {"type": "lorsque_bouton", "fields": {"BOUTON": "ab"}, "inputs": {"DO": {"block": {"type": "afficher_valeur", "inputs": {"VALEUR": {"block": {"type": "math_arithmetic", "fields": {"OP": "DIVIDE"}, "inputs": {"A": {"block": {"type": "math_arithmetic", "fields": {"OP": "ADD"}, "inputs": {"A": {"block": {"type": "variables_get", "fields": {"VAR": {"id": "vm1"}}}}, "B": {"block": {"type": "variables_get", "fields": {"VAR": {"id": "vm2"}}}}}}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 2}}}}}}}}}}, "x": 40, "y": 440}], "variables": [{"name": "mesure1", "id": "vm1"}, {"name": "mesure2", "id": "vm2"}]}
+        },
+        {
+          "id": "B.3",
+          "titre": "Une variable qui contient un mot",
+          "consigne": "Une variable peut contenir un mot. Au démarrage, mets ton prénom dans une variable « prenom ». Quand on appuie sur A, fais défiler « Bonjour » suivi du prénom.",
+          "indices": ["Dans « définir prenom à », place un bloc texte (catégorie « Texte ») et écris ton prénom.", "Pour coller deux textes, utilise « créer un texte avec » de la catégorie « Texte ».", "Sous « lorsque le bouton A est pressé » : « faire défiler » « créer un texte avec » « Bonjour » et la variable « prenom »."],
+          "regle": {"tous": [{"bloc": "variables_set", "contient": "text"}, {"bloc": ["faire_defiler", "afficher_valeur"], "contient": ["text_join", "variables_get"]}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "inputs": {"DO": {"block": {"type": "variables_set", "fields": {"VAR": {"id": "vpr"}}, "inputs": {"VALUE": {"block": {"type": "text", "fields": {"TEXT": "Lina"}}}}}}}, "next": {"block": {"type": "boucle_infinie"}}, "x": 40, "y": 40}, {"type": "lorsque_bouton", "fields": {"BOUTON": "a"}, "inputs": {"DO": {"block": {"type": "faire_defiler", "inputs": {"VALEUR": {"block": {"type": "text_join", "inputs": {"ADD0": {"block": {"type": "text", "fields": {"TEXT": "Bonjour "}}}, "ADD1": {"block": {"type": "variables_get", "fields": {"VAR": {"id": "vpr"}}}}}, "extraState": {"itemCount": 2}}}}}}}, "x": 40, "y": 260}], "variables": [{"name": "prenom", "id": "vpr"}]}
+        },
+        {
+          "id": "B.4",
+          "titre": "L'interrupteur",
+          "consigne": "Une variable booléenne ne vaut que vrai ou faux. Crée une variable « allume » qui vaut faux au démarrage. Chaque appui sur A la fait basculer (vrai devient faux, faux devient vrai). Si elle est vraie, affiche un cœur ; sinon, efface la matrice.",
+          "indices": ["Les valeurs « vrai » et « faux » et le bloc « non » sont dans la catégorie « Logique ».", "Pour faire basculer la variable : « définir allume à non allume ».", "Démarrage : « définir allume à faux ». Bouton A : « définir allume à non allume ». Dans la boucle : si « allume » alors cœur, sinon effacer la matrice."],
+          "regle": {"tous": [{"bloc": "variables_set", "contient": "logic_boolean"}, {"bloc": "variables_set", "contient": {"bloc": "logic_negate", "contient": "variables_get"}}, {"bloc": "controls_if", "ancetre": "boucle_infinie", "contient": ["variables_get", "effacer_ecran"]}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "inputs": {"DO": {"block": {"type": "variables_set", "fields": {"VAR": {"id": "val"}}, "inputs": {"VALUE": {"block": {"type": "logic_boolean", "fields": {"BOOL": "FALSE"}}}}}}}, "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "controls_if", "inputs": {"IF0": {"block": {"type": "variables_get", "fields": {"VAR": {"id": "val"}}}}, "DO0": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HEART"}}}, "ELSE": {"block": {"type": "effacer_ecran"}}}, "extraState": {"hasElse": true}}}}}}, "x": 40, "y": 40}, {"type": "lorsque_bouton", "fields": {"BOUTON": "a"}, "inputs": {"DO": {"block": {"type": "variables_set", "fields": {"VAR": {"id": "val"}}, "inputs": {"VALUE": {"block": {"type": "logic_negate", "inputs": {"BOOL": {"block": {"type": "variables_get", "fields": {"VAR": {"id": "val"}}}}}}}}}}}, "x": 40, "y": 300}], "variables": [{"name": "allume", "id": "val"}]}
+        },
+        {
+          "id": "B.5",
+          "titre": "La lampe de poche (ET)",
+          "consigne": "La lampe ne doit s'allumer que si deux conditions sont vraies en même temps : il fait sombre (lumière inférieure à 50) ET le bouton A est appuyé. Affiche alors un cœur ; sinon, efface la matrice.",
+          "indices": ["Le bloc « et » (catégorie « Logique ») est vrai seulement si ses deux conditions sont vraies.", "Une condition compare la lumière à 50, l'autre teste « bouton A est appuyé » (catégorie « Entrées/Sorties »).", "Dans la boucle : si (« lumière < 50 » et « bouton A est appuyé ») alors cœur, sinon effacer la matrice."],
+          "regle": {"bloc": "controls_if", "ancetre": "boucle_infinie", "contient": [{"bloc": "logic_operation", "champ": {"OP": "AND"}}, "capteur_luminosite", "bouton_est_appuye"]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "controls_if", "inputs": {"IF0": {"block": {"type": "logic_operation", "fields": {"OP": "AND"}, "inputs": {"A": {"block": {"type": "logic_compare", "fields": {"OP": "LT"}, "inputs": {"A": {"block": {"type": "capteur_luminosite"}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 50}}}}}}, "B": {"block": {"type": "bouton_est_appuye", "fields": {"BOUTON": "a"}}}}}}, "DO0": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HEART"}}}, "ELSE": {"block": {"type": "effacer_ecran"}}}, "extraState": {"hasElse": true}}}}}}, "x": 40, "y": 40}]}
+        },
+        {
+          "id": "B.6",
+          "titre": "Le sourire (NON)",
+          "consigne": "Affiche un sourire tant que le bouton A n'est PAS appuyé, et un visage triste pendant qu'on l'appuie. Utilise le bloc « non ».",
+          "indices": ["Le bloc « non » (catégorie « Logique ») inverse une condition : vrai devient faux.", "« non bouton A est appuyé » est vrai quand personne n'appuie sur A.", "Dans la boucle : si « non bouton A est appuyé » alors sourire, sinon visage triste."],
+          "regle": {"bloc": "controls_if", "ancetre": "boucle_infinie", "contient": [{"bloc": "logic_negate", "contient": "bouton_est_appuye"}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "controls_if", "inputs": {"IF0": {"block": {"type": "logic_negate", "inputs": {"BOOL": {"block": {"type": "bouton_est_appuye", "fields": {"BOUTON": "a"}}}}}}, "DO0": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HAPPY"}}}, "ELSE": {"block": {"type": "afficher_icone", "fields": {"ICONE": "SAD"}}}}, "extraState": {"hasElse": true}}}}}}, "x": 40, "y": 40}]}
+        }
+      ]
+    },
+    {
+      "id": "sC",
+      "titre": "Série C — Structurer un programme",
+      "notion": "Fonctions, programme principal, des blocs à Python",
+      "classe": "3e",
+      "independant": true,
+      "exercices": [
+        {
+          "id": "C.1",
+          "titre": "Le feu tricolore en fonctions",
+          "consigne": "Décompose le feu tricolore en trois fonctions : « feu_vert » (affiche V, attend 3 s), « feu_orange » (affiche O, attend 1 s) et « feu_rouge » (affiche R, attend 3 s). Le programme principal, dans « répéter indéfiniment », appelle les trois fonctions dans l'ordre.",
+          "indices": ["Une fonction se crée dans la catégorie « Fonctions » : renomme « faire quelque chose » en « feu_vert ».", "Crée de la même façon « feu_orange » et « feu_rouge » ; leurs blocs d'appel apparaissent ensuite dans « Fonctions ».", "Chaque fonction : « matrice LED : afficher » la lettre, puis « attendre ». Dans la boucle : feu_vert, feu_orange, feu_rouge."],
+          "regle": {"tous": [{"bloc": "procedures_defnoreturn", "contient": ["attendre_temps"], "min": 3}, {"bloc": "procedures_callnoreturn", "ancetre": "boucle_infinie", "min": 3}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "procedures_callnoreturn", "extraState": {"name": "feu_vert"}, "next": {"block": {"type": "procedures_callnoreturn", "extraState": {"name": "feu_orange"}, "next": {"block": {"type": "procedures_callnoreturn", "extraState": {"name": "feu_rouge"}}}}}}}}}}, "x": 40, "y": 40}, {"type": "procedures_defnoreturn", "fields": {"NAME": "feu_vert"}, "inputs": {"STACK": {"block": {"type": "afficher_valeur", "inputs": {"VALEUR": {"block": {"type": "text", "fields": {"TEXT": "V"}}}}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 3}}}}}}}}}, "x": 40, "y": 220}, {"type": "procedures_defnoreturn", "fields": {"NAME": "feu_orange"}, "inputs": {"STACK": {"block": {"type": "afficher_valeur", "inputs": {"VALEUR": {"block": {"type": "text", "fields": {"TEXT": "O"}}}}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 1}}}}}}}}}, "x": 40, "y": 350}, {"type": "procedures_defnoreturn", "fields": {"NAME": "feu_rouge"}, "inputs": {"STACK": {"block": {"type": "afficher_valeur", "inputs": {"VALEUR": {"block": {"type": "text", "fields": {"TEXT": "R"}}}}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 3}}}}}}}}}, "x": 40, "y": 480}]}
+        },
+        {
+          "id": "C.2",
+          "titre": "Une fonction qui répond",
+          "consigne": "Une fonction peut renvoyer une réponse. Crée la fonction « trop_chaud » qui renvoie vrai si la température dépasse 25 °C. Dans la boucle, si « trop_chaud » est vrai, affiche un visage triste ; sinon, un sourire.",
+          "indices": ["Utilise le bloc « pour … retourner » de la catégorie « Fonctions ».", "Ce que la fonction renvoie se place après « retourner » : ici, la comparaison « température > 25 ».", "Fonction « trop_chaud » retourne « température > 25 ». Dans la boucle : si « trop_chaud » alors triste, sinon sourire."],
+          "regle": {"tous": [{"bloc": "procedures_defreturn", "contient": ["capteur_temperature", "logic_compare"]}, {"bloc": "controls_if", "ancetre": "boucle_infinie", "contient": "procedures_callreturn"}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "controls_if", "inputs": {"IF0": {"block": {"type": "procedures_callreturn", "extraState": {"name": "trop_chaud"}}}, "DO0": {"block": {"type": "afficher_icone", "fields": {"ICONE": "SAD"}}}, "ELSE": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HAPPY"}}}}, "extraState": {"hasElse": true}}}}}}, "x": 40, "y": 40}, {"type": "procedures_defreturn", "fields": {"NAME": "trop_chaud"}, "inputs": {"RETURN": {"block": {"type": "logic_compare", "fields": {"OP": "GT"}, "inputs": {"A": {"block": {"type": "capteur_temperature"}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 25}}}}}}}, "x": 40, "y": 260}]}
+        },
+        {
+          "id": "C.3",
+          "titre": "Du Python aux blocs (1)",
+          "consigne": "Voici un programme écrit en Python. Reconstruis-le en blocs, puis ouvre la transcription MicroPython pour comparer :\n\nfrom microbit import *\n\n\nwhile True:\n  display.show(str(temperature()))\n  sleep(1 * 1000)",
+          "indices": ["« while True: » correspond au bloc « répéter indéfiniment ».", "« display.show(…) » est « matrice LED : afficher » ; « temperature() » est le capteur de température ; « sleep(1 * 1000) » attend 1 seconde.", "Dans « répéter indéfiniment » : « matrice LED : afficher » « température », puis « attendre 1 seconde »."],
+          "regle": {"tous": [{"bloc": ["afficher_valeur", "faire_defiler"], "ancetre": "boucle_infinie", "contient": "capteur_temperature"}, {"bloc": "attendre_temps", "ancetre": "boucle_infinie"}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "afficher_valeur", "inputs": {"VALEUR": {"block": {"type": "capteur_temperature"}}}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 1}}}}}}}}}}}, "x": 40, "y": 40}]}
+        },
+        {
+          "id": "C.4",
+          "titre": "Du Python aux blocs (2)",
+          "consigne": "Reconstruis ce programme Python en blocs. Repère à quel bloc correspond chaque ligne, puis vérifie avec la transcription MicroPython :\n\nfrom microbit import *\n\n\nwhile True:\n  if temperature() > 25:\n    display.show(Image.SAD)\n  else:\n    display.show(Image.HAPPY)\n  sleep(1 * 1000)",
+          "indices": ["« if … : » et « else: » forment un bloc « si … sinon ». Les lignes décalées vers la droite sont à l'intérieur.", "« temperature() > 25 » est une comparaison ; « Image.SAD » et « Image.HAPPY » sont les motifs triste et sourire.", "Dans la boucle : si « température > 25 » alors motif triste, sinon motif sourire ; après le « si », « attendre 1 seconde »."],
+          "regle": {"bloc": "controls_if", "ancetre": "boucle_infinie", "contient": ["capteur_temperature", {"bloc": "logic_compare", "entrees": {"B": 25}}, {"bloc": "afficher_icone", "champ": {"ICONE": "SAD"}}, {"bloc": "afficher_icone", "champ": {"ICONE": "HAPPY"}}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "controls_if", "inputs": {"IF0": {"block": {"type": "logic_compare", "fields": {"OP": "GT"}, "inputs": {"A": {"block": {"type": "capteur_temperature"}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 25}}}}}}, "DO0": {"block": {"type": "afficher_icone", "fields": {"ICONE": "SAD"}}}, "ELSE": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HAPPY"}}}}, "extraState": {"hasElse": true}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 1}}}}}}}}}}}, "x": 40, "y": 40}]}
+        },
+        {
+          "id": "C.5",
+          "titre": "Projet : le Maqueen en fonctions",
+          "points": 2,
+          "consigne": "Structure le programme du Maqueen Plus en deux fonctions : « avancer » (les deux moteurs à 150) et « eviter » (moteur gauche à 150, moteur droit à -150, attendre 0,5 s). Le programme principal appelle « eviter » si un obstacle est à moins de 15 cm, sinon « avancer ».",
+          "indices": ["Écris d'abord chaque fonction seule, puis le programme principal qui les appelle.", "Le programme principal est un « si … sinon » dans « répéter indéfiniment », avec la distance du capteur ultrason.", "Boucle : si « distance < 15 » alors appeler « eviter », sinon appeler « avancer »."],
+          "regle": {"tous": [{"bloc": "procedures_defnoreturn", "contient": "maqueen_moteur", "min": 2}, {"bloc": "controls_if", "ancetre": "boucle_infinie", "contient": ["maqueen_distance", {"bloc": "procedures_callnoreturn", "min": 1}]}, {"bloc": "procedures_callnoreturn", "ancetre": "controls_if", "min": 2}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "controls_if", "inputs": {"IF0": {"block": {"type": "logic_compare", "fields": {"OP": "LT"}, "inputs": {"A": {"block": {"type": "maqueen_distance"}}, "B": {"block": {"type": "math_number", "fields": {"NUM": 15}}}}}}, "DO0": {"block": {"type": "procedures_callnoreturn", "extraState": {"name": "eviter"}}}, "ELSE": {"block": {"type": "procedures_callnoreturn", "extraState": {"name": "avancer"}}}}, "extraState": {"hasElse": true}}}}}}, "x": 40, "y": 40}, {"type": "procedures_defnoreturn", "fields": {"NAME": "avancer"}, "inputs": {"STACK": {"block": {"type": "maqueen_moteur", "fields": {"COTE": "les_deux"}, "inputs": {"VITESSE": {"block": {"type": "math_number", "fields": {"NUM": 150}}}}}}}, "x": 40, "y": 260}, {"type": "procedures_defnoreturn", "fields": {"NAME": "eviter"}, "inputs": {"STACK": {"block": {"type": "maqueen_moteur", "fields": {"COTE": "gauche"}, "inputs": {"VITESSE": {"block": {"type": "math_number", "fields": {"NUM": 150}}}}, "next": {"block": {"type": "maqueen_moteur", "fields": {"COTE": "droit"}, "inputs": {"VITESSE": {"block": {"type": "math_number", "fields": {"NUM": -150}}}}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 0.5}}}}}}}}}}}, "x": 40, "y": 360}]}
+        },
+        {
+          "id": "C.6",
+          "titre": "Projet : la station météo à menu",
+          "points": 2,
+          "consigne": "La station météo a un menu : le bouton A fait défiler la température, le bouton B le niveau de lumière. Chaque mesure est une fonction : « mesurer_temperature » et « mesurer_lumiere ».",
+          "indices": ["Les boutons sont l'interface (IHM) entre l'utilisateur et la carte : chacun appelle une fonction.", "Chaque fonction contient un seul bloc « faire défiler » avec le capteur voulu.", "Fonctions : « mesurer_temperature » (faire défiler température), « mesurer_lumiere » (faire défiler lumière). A appelle la première, B la seconde."],
+          "regle": {"tous": [{"bloc": "procedures_defnoreturn", "contient": "capteur_temperature"}, {"bloc": "procedures_defnoreturn", "contient": "capteur_luminosite"}, {"bloc": "lorsque_bouton", "contient": "procedures_callnoreturn", "min": 2}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie"}}, "x": 40, "y": 40}, {"type": "procedures_defnoreturn", "fields": {"NAME": "mesurer_temperature"}, "inputs": {"STACK": {"block": {"type": "faire_defiler", "inputs": {"VALEUR": {"block": {"type": "capteur_temperature"}}}}}}, "x": 40, "y": 200}, {"type": "procedures_defnoreturn", "fields": {"NAME": "mesurer_lumiere"}, "inputs": {"STACK": {"block": {"type": "faire_defiler", "inputs": {"VALEUR": {"block": {"type": "capteur_luminosite"}}}}}}, "x": 40, "y": 300}, {"type": "lorsque_bouton", "fields": {"BOUTON": "a"}, "inputs": {"DO": {"block": {"type": "procedures_callnoreturn", "extraState": {"name": "mesurer_temperature"}}}}, "x": 40, "y": 400}, {"type": "lorsque_bouton", "fields": {"BOUTON": "b"}, "inputs": {"DO": {"block": {"type": "procedures_callnoreturn", "extraState": {"name": "mesurer_lumiere"}}}}, "x": 300, "y": 400}]}
+        }
+      ]
+    },
+    {
+      "id": "sD",
+      "titre": "Série D — Intelligence artificielle",
+      "notion": "Entraîner un modèle de classification, l'utiliser, repérer ses biais",
+      "classe": "3e",
+      "independant": true,
+      "exercices": [
+        {
+          "id": "D.1",
+          "titre": "Entraîner et reconnaître",
+          "consigne": "Ouvre le panneau IA (bouton « IA » du bandeau), choisis « Des signes de la main » et entraîne un modèle à deux classes : Classe 1 = pouce levé, Classe 2 = main ouverte, avec plusieurs photos pour chacune. Puis programme la carte pour qu'elle fasse défiler en continu la classe reconnue.",
+          "indices": ["Pour chaque classe, prends plusieurs photos (« Plusieurs photos ») en variant un peu la position de la main.", "Le bloc « classe reconnue par l'IA vision » est dans la catégorie « IA ».", "Dans « répéter indéfiniment » : « matrice LED : faire défiler » « classe reconnue par l'IA vision ». Lance la reconnaissance et montre ta main à la caméra."],
+          "regle": {"bloc": ["afficher_valeur", "faire_defiler"], "contient": "ia_derniere_classe"},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "faire_defiler", "inputs": {"VALEUR": {"block": {"type": "ia_derniere_classe", "fields": {"TYPE": "vision"}}}}}}}}}, "x": 40, "y": 40}]}
+        },
+        {
+          "id": "D.2",
+          "titre": "Le modèle commande la carte",
+          "consigne": "Utilise ton modèle dans un programme : quand l'IA reconnaît la Classe 1 (pouce levé), affiche un cœur ; quand elle reconnaît la Classe 2 (main ouverte), efface la matrice.",
+          "indices": ["Le bloc « lorsque l'IA vision reconnaît … » (catégorie « IA ») lance des instructions quand une classe est reconnue.", "Il faut deux blocs « lorsque l'IA vision reconnaît », un par classe ; choisis la classe dans leur menu.", "« lorsque l'IA vision reconnaît Classe 1 » : motif cœur. « lorsque l'IA vision reconnaît Classe 2 » : effacer la matrice."],
+          "regle": {"ou": [{"tous": [{"bloc": "ia_lorsque_reconnu", "contient": "afficher_icone"}, {"bloc": "ia_lorsque_reconnu", "contient": "effacer_ecran"}]}, {"tous": [{"bloc": "controls_if", "contient": ["ia_classe_est", "afficher_icone"]}, {"bloc": "controls_if", "contient": ["ia_classe_est", "effacer_ecran"]}]}]},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie"}}, "x": 40, "y": 40}, {"type": "ia_lorsque_reconnu", "fields": {"TYPE": "vision", "CLASSE": "Classe 1"}, "inputs": {"DO": {"block": {"type": "afficher_icone", "fields": {"ICONE": "HEART"}}}}, "x": 40, "y": 200}, {"type": "ia_lorsque_reconnu", "fields": {"TYPE": "vision", "CLASSE": "Classe 2"}, "inputs": {"DO": {"block": {"type": "effacer_ecran"}}}, "x": 40, "y": 320}]}
+        },
+        {
+          "id": "D.3",
+          "titre": "Repérer un biais",
+          "points": 2,
+          "consigne": "Un modèle apprend seulement à partir des exemples qu'on lui donne. Réentraîne-le avec beaucoup de photos pour la Classe 1 et seulement 2 photos pour la Classe 2, prises toutes dans la même position. Programme la carte pour afficher la confiance de l'IA (en %), puis teste avec d'autres personnes et d'autres positions. Note ce que tu observes et propose une correction du jeu de données.",
+          "indices": ["La confiance (de 0 à 100 %) indique à quel point le modèle est sûr de sa réponse : bloc « confiance de l'IA vision », catégorie « IA ».", "Un jeu de données déséquilibré ou trop uniforme crée un biais : le modèle se trompe pour ce qu'il n'a jamais vu.", "Dans la boucle : « matrice LED : afficher » « confiance de l'IA vision », puis « attendre 1 seconde ». Pour corriger : autant de photos variées dans chaque classe."],
+          "regle": {"bloc": ["afficher_valeur", "faire_defiler"], "contient": "ia_confiance"},
+          "solution": {"blocks": [{"type": "au_demarrage", "next": {"block": {"type": "boucle_infinie", "inputs": {"DO": {"block": {"type": "afficher_valeur", "inputs": {"VALEUR": {"block": {"type": "ia_confiance", "fields": {"TYPE": "vision"}}}}, "next": {"block": {"type": "attendre_temps", "fields": {"UNITE": "s"}, "inputs": {"TEMPS": {"block": {"type": "math_number", "fields": {"NUM": 1}}}}}}}}}}}, "x": 40, "y": 40}]}
+        }
+      ]
+    },
+    {
       "id": "n9",
       "titre": "Niveau 9 — Robot Maqueen Plus",
       "notion": "Moteurs, lumières, ultrason et capteurs de ligne du Maqueen Plus",
+      "classe": "4e-3e",
       "apres": "8.4",
       "exercices": [
         {
@@ -726,6 +949,7 @@
       "id": "n10",
       "titre": "Niveau 10 — Robot Maqueen Lite",
       "notion": "Moteurs, LED, capteurs et servomoteur du Maqueen Lite",
+      "classe": "4e-3e",
       "apres": "8.4",
       "exercices": [
         {
@@ -807,6 +1031,7 @@
       "id": "n11",
       "titre": "Niveau 11 — Robot Kitrobot v2",
       "notion": "Déplacements, LED RGB, buzzer et capteurs du Kitrobot v2",
+      "classe": "4e-3e",
       "apres": "8.4",
       "exercices": [
         {
@@ -888,6 +1113,7 @@
       "id": "n12",
       "titre": "Niveau 12 — Capteur LiDAR",
       "notion": "Mesurer les distances et éviter les obstacles avec le LiDAR monté sur le Maqueen Plus",
+      "classe": "4e-3e",
       "apres": "8.4",
       "exercices": [
         {
@@ -969,6 +1195,7 @@
       "id": "k1",
       "titre": "Kitronik — STOP:bit",
       "notion": "Commander un feu tricolore",
+      "classe": "5e-4e",
       "extensions": ["STOP:bit"],
       "independant": true,
       "exercices": [
@@ -1026,6 +1253,7 @@
       "id": "k2",
       "titre": "Kitronik — LAMP:bit",
       "notion": "Allumer un lampadaire selon la lumière",
+      "classe": "5e-4e",
       "extensions": ["LAMP:bit"],
       "independant": true,
       "exercices": [
@@ -1071,6 +1299,7 @@
       "id": "k3",
       "titre": "Kitronik — ACCESS:bit",
       "notion": "Lever et baisser une barrière, prévenir avec le buzzer",
+      "classe": "5e-4e",
       "extensions": ["ACCESS:bit"],
       "independant": true,
       "exercices": [
@@ -1128,6 +1357,7 @@
       "id": "k4",
       "titre": "Kitronik — Projet",
       "notion": "Un passage à niveau avec la STOP:bit et l'ACCESS:bit",
+      "classe": "5e-4e",
       "extensions": ["STOP:bit", "ACCESS:bit"],
       "independant": true,
       "exercices": [
@@ -1149,6 +1379,7 @@
       "id": "ts1",
       "titre": "Technologie Services — Pergola",
       "notion": "Piloter une pergola : lames orientables, éclairage et capteur de pluie",
+      "classe": "5e-4e",
       "extensions": ["Pergola"],
       "independant": true,
       "exercices": [
@@ -1218,6 +1449,7 @@
       "id": "ts2",
       "titre": "Technologie Services — Portail à bras articulé",
       "notion": "Piloter un portail : servomoteur, transmission par engrenages, temporisation et dépannage",
+      "classe": "5e-4e",
       "extensions": ["Portail"],
       "independant": true,
       "exercices": [
@@ -1288,6 +1520,7 @@
       "id": "R5",
       "titre": "Réseau 5e — Des appareils qui communiquent",
       "notion": "Composants d'un réseau, liaisons, trajet d'une information ; un objet connecté envoie une mesure.",
+      "classe": "5e",
       "extensions": [
         "IoT:bit"
       ],
@@ -2190,6 +2423,7 @@
       "id": "R4",
       "titre": "Réseau 4e — Adresser et dépanner",
       "notion": "Adresse IP, masque, réseau local, conflit d'adresses ; un objet connecté publie et reçoit des messages (MQTT).",
+      "classe": "4e",
       "extensions": [
         "IoT:bit"
       ],
@@ -3031,6 +3265,7 @@
       "id": "R3",
       "titre": "Réseau 3e — Routeurs et serveurs",
       "notion": "Passerelle, routeur, table de routage, serveur ; un objet connecté dialogue à travers plusieurs réseaux.",
+      "classe": "3e",
       "extensions": [
         "IoT:bit"
       ],
