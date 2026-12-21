@@ -65,6 +65,18 @@ function installer() {
         b.dataset.exercice = ex.exercice;
         exemples.appendChild(b);
     });
+    // Editeur sans certains exercices (editeur micro:bit sans les series robots, dec. 2026) : l'exemple qui s'appuie sur
+    // un exercice absent est masque, et le titre d'un groupe sans exemple aussi. Meme fichier dans tous les editeurs.
+    chargerSolutions().then(table => {
+        let titre = null, visibles = 0;
+        const fermerGroupe = () => { if (titre) titre.hidden = visibles === 0; };
+        [...exemples.children].forEach(el => {
+            if (el.classList.contains('menu-titre')) { fermerGroupe(); titre = el; visibles = 0; return; }
+            el.hidden = !table[el.dataset.exercice];
+            if (!el.hidden) visibles++;
+        });
+        fermerGroupe();
+    }).catch(() => { /* banque illisible : tout reste affiche, le clic previent */ });
     exemples.addEventListener('click', async e => {
         const b = e.target.closest('button[data-exercice]');
         if (!b) return;
