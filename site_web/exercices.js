@@ -372,10 +372,13 @@ function validerEval() {
     const validation = validationDe(e);
     const structureOk = validation !== 'enseignant' && !!e.regle && regleOk(e.regle);
     const decision = decisionValidation(e, structureOk, s.essais);
-    enregistrerResultat(decision.ok, decision.points);
-    Object.assign(s.resultats[s.resultats.length - 1], {
-        aCorriger: decision.aCorriger, structureOk: decision.structureOk, validation: decision.validation
-    });
+    // Un essai rate n'est pas un resultat : une seule ligne par exercice, ecrite quand il est termine (sinon total et note faux).
+    if (decision.etat !== 'retente') {
+        enregistrerResultat(decision.ok, decision.points);
+        Object.assign(s.resultats[s.resultats.length - 1], {
+            aCorriger: decision.aCorriger, structureOk: decision.structureOk, validation: decision.validation
+        });
+    }
     s.etat = decision.etat;
     garderEval();
     afficherPanneau();

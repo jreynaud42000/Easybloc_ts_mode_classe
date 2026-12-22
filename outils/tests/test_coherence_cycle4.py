@@ -46,7 +46,8 @@ class TestContenuCycle4(unittest.TestCase):
         cls.par_id = exercices_par_id(cls.data)
         cls.niveaux = {n["id"]: n for n in cls.data["niveaux"]}
         original = subprocess.run(
-            ["git", "show", "HEAD:exercices.json"], cwd=RACINE,
+            # Dernier commit avant le cycle 4 (126 exercices) : reference fixe, HEAD contient deja les nouveaux.
+            ["git", "show", "f80d572:exercices.json"], cwd=RACINE,
             check=True, capture_output=True, text=True, encoding="utf-8",
         ).stdout
         cls.anciens_ids = set(exercices_par_id(json.loads(original)))

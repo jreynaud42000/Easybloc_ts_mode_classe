@@ -162,4 +162,48 @@ assert.equal(session.etat, 'remis');
 assert.equal(session.resultats[0].aCorriger, true);
 assert.equal(session.resultats[0].points, 0);
 
+// Un essai raté n'est pas un résultat : une seule ligne par exercice, écrite quand il est terminé.
+const essai = reussi => {   // la minuterie de 2,5 s efface « retente » dans l'application
+  blocAttendu.type = reussi ? 'attendu' : 'autre';
+  const s = api.etat().session;
+  if (s.etat === 'retente') s.etat = '';
+  api.validerEval();
+};
+const dernierRapport = () => api.etat().donnees.evaluations.at(-1);
+context.ouvrirRapport = () => {};
+context.masquerPanneau = () => {};
+context.terminer = () => vm.runInContext("terminerEvaluation('')", context);
+
+// Raté puis réussi : 75 % des points, sur le total de l'exercice (15/20 et non 7,5/20).
+api.demarrerEvaluation(['C'], 0);
+essai(false);
+assert.equal(api.etat().session.etat, 'retente');
+assert.equal(api.etat().session.resultats.length, 0);
+essai(true);
+assert.equal(api.etat().session.resultats.length, 1);
+context.terminer();
+assert.equal(dernierRapport().details.length, 1);
+assert.equal(dernierRapport().details[0].essais, 2);
+assert.equal(dernierRapport().total, 2);
+assert.equal(dernierRapport().note, 15);
+
+// Trois essais ratés : une seule ligne, en échec.
+api.demarrerEvaluation(['C'], 0);
+essai(false); essai(false); essai(false);
+assert.equal(api.etat().session.etat, 'echec');
+assert.equal(api.etat().session.resultats.length, 1);
+context.terminer();
+assert.equal(dernierRapport().total, 2);
+assert.equal(dernierRapport().note, 0);
+
+// Raté puis passé : une seule ligne ; l'exercice suivant, non traité, est bien ajouté au rapport.
+api.demarrerEvaluation(['C', 'S'], 0);
+essai(false);
+vm.runInContext('passerEval()', context);
+assert.equal(api.etat().session.resultats.length, 1);
+context.terminer();
+assert.deepEqual(Array.from(dernierRapport().details, d => d.id), ['C', 'S']);
+assert.equal(dernierRapport().details[1].nonFait, true);
+assert.equal(dernierRapport().total, 4);
+
 console.log('OK — décisions, intégration validerEval, compatibilité et solutions par carte');
