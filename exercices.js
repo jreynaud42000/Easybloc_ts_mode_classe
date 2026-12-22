@@ -2,7 +2,8 @@
 //
 // Les exercices sont decrits dans exercices.json (a modifier avec un editeur de texte, voir « aide_enseignant »).
 // Ce fichier ne contient que le moteur :
-//   - un panneau « Mission » (consigne, indices progressifs, solution, validation automatique) ;
+//   - un panneau « Mission » (consigne, contexte cycle 4, indices, solution et validation) ;
+//   - trois validations distinctes : structure des blocs, comportement exécuté ou correction enseignant ;
 //   - une fenetre de liste (niveaux, etoiles, exercices verrouilles tant que le precedent n'est pas fait) ;
 //   - la progression de chaque eleve, enregistree dans le navigateur (localStorage), exportable / importable ;
 //   - le mode evaluation (sans indice ni solution, 3 essais, chronometre, note sur 20, rapport imprimable / CSV).
@@ -31,6 +32,56 @@ const consigneHtml = c => {
     return '<p class="ex-consigne">' + esc(t.slice(0, i)) + '</p><pre class="ex-code" data-i18n-non>' + esc(t.slice(i + 2)) + '</pre>';
 };
 const badgeClasse = n => n && n.classe ? ' <span class="ex-classe" title="Classe visée : ' + esc(n.classe) + '">' + esc(n.classe) + '</span>' : '';
+
+// Cycle 4 : une validation de structure ne vaut pas validation du comportement de l'OST.
+// Les anciennes séances sans métadonnées restent compatibles grâce à la détection des faits réseau exécutés.
+const CLES_COMPORTEMENT = ['ping_envoye', 'web_envoye', 'ts_recu', 'mqtt_publie', 'mqtt_remis'];
+function regleComportement(r) {
+    if (!r || typeof r !== 'object') return false;
+    if (CLES_COMPORTEMENT.some(k => Object.prototype.hasOwnProperty.call(r, k))) return true;
+    return Object.values(r).some(regleComportement);
+}
+function validationDe(e) {
+    if (e.cycle4 && e.cycle4.validation) return e.cycle4.validation;
+    if (!e.regle) return 'enseignant';
+    return regleComportement(e.regle) ? 'comportement' : 'structure';
+}
+function decisionValidation(e, structureOk, essais) {
+    const validation = validationDe(e), pointsMax = Number(e.points) || 1;
+    if (validation === 'enseignant' || !e.regle) {
+        return { ok: null, points: 0, aCorriger: true, structureOk: false, etat: 'remis', validation };
+    }
+    if (structureOk && validation === 'comportement') {
+        const points = Math.round(pointsMax * PART_POINTS[Math.min(essais, ESSAIS_MAX) - 1] * 100) / 100;
+        return { ok: true, points, aCorriger: false, structureOk: true, etat: 'reussi', validation };
+    }
+    if (structureOk) {
+        return { ok: null, points: 0, aCorriger: true, structureOk: true, etat: 'structure', validation };
+    }
+    if (essais >= ESSAIS_MAX) return { ok: false, points: 0, aCorriger: false, structureOk: false, etat: 'echec', validation };
+    return { ok: null, points: 0, aCorriger: false, structureOk: false, etat: 'retente', validation };
+}
+function cycle4De(e) { return e.cycle4 || (e.niveau && e.niveau.cycle4) || {}; }
+function cycle4Html(e) {
+    const c = cycle4De(e);
+    if (!c.objectif && !c.protocole) return '';
+    const labels = { structure: 'structure des blocs', comportement: 'comportement exécuté', enseignant: 'correction enseignant' };
+    const lignes = [['Objectif', c.objectif], ['Besoin', c.besoin], ['Analyse attendue', c.analyse],
+        ['Protocole', c.protocole], ['Critère de réussite', c.critere]]
+        .filter(([, texte]) => texte).map(([label, texte]) => '<p><b>' + esc(label) + ' :</b> ' + esc(texte) + '</p>').join('');
+    return '<details class="ex-cycle4" data-i18n-non><summary>Cycle 4' + (c.classe ? ' · ' + esc(c.classe) : '') +
+        ' · validation : ' + esc(labels[validationDe(e)] || validationDe(e)) + '</summary>' + lignes +
+        (c.reference ? '<p class="ex-note">Référence : ' + esc(c.reference) + '</p>' : '') + '</details>';
+}
+function carteActive() {
+    const editeur = document.documentElement.dataset.editeur;
+    return editeur === '1' ? 'Carte 1' : editeur === '2' ? 'Carte 2' : '';
+}
+function solutionDe(e) {
+    const carte = carteActive();
+    return (carte && e.solutions_par_carte && e.solutions_par_carte[carte]) || e.solution || null;
+}
+function aUneSolution(e) { return !!(solutionDe(e) || e.solution_reseau); }
 const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const etoiles = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
@@ -211,13 +262,15 @@ async function lancerExercice(id) {
 function etoilesPour(s) { return s.solution ? 1 : s.indices === 0 ? 3 : s.indices <= 2 ? 2 : 1; }
 
 function validerTp() {
-    const s = session, e = exo(s.id);
+    const s = session, e = exo(s.id), validation = validationDe(e);
     s.valide = true;
+    s.validation = validation;
     const n = etoilesPour(s);
     const ancien = fait(e.id);
     profil().faits[e.id] = {
         etoiles: Math.max(n, ancien && ancien.etoiles || 0), indices: s.indices, solution: s.solution || (ancien && ancien.solution) || false,
-        secondes: Math.round((Date.now() - s.debut) / 1000), date: new Date().toISOString(), manuel: !e.regle
+        secondes: Math.round((Date.now() - s.debut) / 1000), date: new Date().toISOString(),
+        manuel: validation === 'enseignant', validation, structureOk: validation === 'structure'
     };
     sauver();
     memoriserProgramme(e.id);
@@ -228,7 +281,9 @@ function planifierVerification() {
     if (!session || session.mode !== 'tp' || session.valide) return;
     clearTimeout(verif);
     verif = setTimeout(() => {
-        if (session && session.mode === 'tp' && !session.valide && regleOk(exo(session.id).regle)) validerTp();
+        if (!session || session.mode !== 'tp' || session.valide) return;
+        const e = exo(session.id);
+        if (validationDe(e) !== 'enseignant' && regleOk(e.regle)) validerTp();
     }, 400);
 }
 
@@ -237,12 +292,12 @@ function indiceSuivant() {
     if (session.indices < (e.indices || []).length) { session.indices++; afficherPanneau(); }
 }
 function voirSolution() {
-    const e = exo(session.id);
-    if (!e.solution && !e.solution_reseau) return;
+    const e = exo(session.id), solution = solutionDe(e);
+    if (!solution && !e.solution_reseau) return;
     if (!confirm('Afficher la solution remplace ton programme actuel et rapporte moins d\'étoiles. Continuer ?')) return;
     session.solution = true;
     planDe(e.solution_reseau, e.ouvrir_reseau);
-    if (e.solution) charger(e.solution.blocks, e.solution.variables);
+    if (solution) charger(solution.blocks, solution.variables);
     planifierVerification();
     afficherPanneau();
 }
@@ -306,7 +361,7 @@ function enregistrerResultat(ok, points) {
     const e = exo(session.liste[session.idx]);
     memoriserProgramme(e.id);
     session.resultats.push({ id: e.id, titre: e.titre, ok, essais: session.essais, points, sur: e.points,
-        secondes: Math.round((Date.now() - session.debutExo) / 1000) });
+        validation: validationDe(e), secondes: Math.round((Date.now() - session.debutExo) / 1000) });
     garderEval();
 }
 function validerEval() {
@@ -314,23 +369,14 @@ function validerEval() {
     if (!s || s.mode !== 'eval' || s.etat) return;
     const e = exo(s.liste[s.idx]);
     s.essais++;
-    // Exercice sans controle automatique (cree par l'enseignant) : remis tel quel, a corriger.
-    if (!e.regle) {
-        enregistrerResultat(null, 0);
-        s.resultats[s.resultats.length - 1].aCorriger = true;
-        s.etat = 'remis';
-        afficherPanneau();
-        return;
-    }
-    if (regleOk(e.regle)) {
-        enregistrerResultat(true, Math.round(e.points * PART_POINTS[Math.min(s.essais, ESSAIS_MAX) - 1] * 100) / 100);
-        s.etat = 'reussi';
-    } else if (s.essais >= ESSAIS_MAX) {
-        enregistrerResultat(false, 0);
-        s.etat = 'echec';
-    } else {
-        s.etat = 'retente';
-    }
+    const validation = validationDe(e);
+    const structureOk = validation !== 'enseignant' && !!e.regle && regleOk(e.regle);
+    const decision = decisionValidation(e, structureOk, s.essais);
+    enregistrerResultat(decision.ok, decision.points);
+    Object.assign(s.resultats[s.resultats.length - 1], {
+        aCorriger: decision.aCorriger, structureOk: decision.structureOk, validation: decision.validation
+    });
+    s.etat = decision.etat;
     garderEval();
     afficherPanneau();
     if (s.etat === 'retente') setTimeout(() => { if (session === s && s.etat === 'retente') { s.etat = ''; afficherPanneau(); } }, 2500);
@@ -436,25 +482,32 @@ function afficherPanneau() {
         html += '<div class="ex-corps">';
         html += '<div class="ex-niveau">' + esc(e.niveau.titre) + enc + '</div>';
         html += consigneHtml(e.consigne);
+        html += cycle4Html(e);
         if (session.indices) {
             html += '<ol class="ex-indices">' + indices.slice(0, session.indices).map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>';
         }
         if (session.valide) {
-            html += '<p class="ex-ok">✓ Bien joué ! ' + etoiles(etoilesPour(session)) + (session.solution ? ' (solution vue)' : '') + '</p>';
+            const validation = session.validation || validationDe(e);
+            const message = validation === 'structure' ? '✓ Structure attendue validée : le comportement reste à tester et à faire valider.'
+                : validation === 'enseignant' ? '✓ Travail remis pour correction par ton professeur.' : '✓ Comportement validé !';
+            html += '<p class="ex-ok">' + message + ' ' + etoiles(etoilesPour(session)) + (session.solution ? ' (solution vue)' : '') + '</p>';
             html += '<div class="ex-boutons"><button class="ex-primaire" data-act="suivant">' + (plat[plat.findIndex(x => x.id === e.id) + 1] ? 'Exercice suivant ▶' : 'Terminer') + '</button>' +
                 '<button data-act="recommencer">Recommencer</button><button data-act="liste">Liste</button>' +
                 (seance ? '<button data-act="rendre">' + window.icone('envoyer') + 'Rendre mon travail</button>' : '') + '</div>';
-        } else if (!e.regle) {
+        } else if (validationDe(e) === 'enseignant' || !e.regle) {
             html += '<p class="ex-attente">Cet exercice sera corrigé par ton professeur : clique sur « J\'ai terminé » quand ton programme est prêt.</p>';
             html += '<div class="ex-boutons"><button class="ex-primaire" data-act="termine">✓ J\'ai terminé</button>' +
                 (session.indices < indices.length ? '<button data-act="indice">' + window.icone('ampoule') + 'Indice (' + session.indices + '/' + indices.length + ')</button>' : '') +
-                (e.solution || e.solution_reseau ? '<button data-act="solution">Solution</button>' : '') +
+                (aUneSolution(e) ? '<button data-act="solution">Solution</button>' : '') +
                 '<button data-act="recommencer">Recommencer</button><button data-act="passer">Passer</button><button data-act="liste">Liste</button></div>';
         } else {
-            html += '<p class="ex-attente">Le contrôle se fait tout seul : pose tes blocs, la validation apparaît quand c\'est bon.</p>';
+            const validation = validationDe(e);
+            html += '<p class="ex-attente">' + (validation === 'comportement'
+                ? 'Le contrôle vérifie le comportement exécuté dans la simulation.'
+                : 'Le contrôle vérifie seulement la structure des blocs : réalise aussi le protocole cycle 4 ci-dessus.') + '</p>';
             html += '<div class="ex-boutons">' +
                 (session.indices < indices.length ? '<button data-act="indice">' + window.icone('ampoule') + 'Indice (' + session.indices + '/' + indices.length + ')</button>' : '') +
-                (e.solution || e.solution_reseau ? '<button data-act="solution">Solution</button>' : '') +
+                (aUneSolution(e) ? '<button data-act="solution">Solution</button>' : '') +
                 '<button data-act="recommencer">Recommencer</button><button data-act="passer">Passer</button><button data-act="liste">Liste</button></div>';
         }
         html += '</div>';
@@ -465,11 +518,15 @@ function afficherPanneau() {
             window.icone('chrono') + '<span id="ex-chrono">' + esc(chronoEval()) + '</span><button data-act="reduire" title="Réduire / agrandir">–</button></div>';
         html += '<div class="ex-corps"><div class="ex-niveau">' + esc(e.id) + ' · ' + esc(e.titre) + ' · ' + e.points + ' pt' + (e.points > 1 ? 's' : '') + '</div>';
         html += consigneHtml(e.consigne);
+        html += cycle4Html(e);
         if (s.etat === 'remis') {
             html += '<p class="ex-ok">✓ Exercice remis : ton professeur le corrigera.</p><div class="ex-boutons"><button class="ex-primaire" data-act="suivant-eval">' +
                 (s.idx + 1 >= s.liste.length ? 'Terminer ▶' : 'Exercice suivant ▶') + '</button></div>';
+        } else if (s.etat === 'structure') {
+            html += '<p class="ex-ok">◇ Structure attendue détectée. Le comportement reste à tester et à faire valider par ton professeur.</p><div class="ex-boutons"><button class="ex-primaire" data-act="suivant-eval">' +
+                (s.idx + 1 >= s.liste.length ? 'Terminer ▶' : 'Exercice suivant ▶') + '</button></div>';
         } else if (s.etat === 'reussi') {
-            html += '<p class="ex-ok">✓ Exercice validé.</p><div class="ex-boutons"><button class="ex-primaire" data-act="suivant-eval">' +
+            html += '<p class="ex-ok">✓ Comportement exécuté validé.</p><div class="ex-boutons"><button class="ex-primaire" data-act="suivant-eval">' +
                 (s.idx + 1 >= s.liste.length ? 'Terminer ▶' : 'Exercice suivant ▶') + '</button></div>';
         } else if (s.etat === 'echec') {
             html += '<p class="ex-ko">✕ Trois essais utilisés : l\'exercice est terminé.</p><div class="ex-boutons"><button class="ex-primaire" data-act="suivant-eval">' +
@@ -578,7 +635,7 @@ function htmlExercices() {
             const f = fait(e.id), ouvert = accessible(idx);
             const marque = f ? (f.passe ? '↷ passé' : etoiles(f.etoiles)) : ouvert ? '▶ à faire' : '<span class="ex-verrou" role="img" aria-label="verrouillé" title="verrouillé">' + window.icone('cadenas') + '</span>';
             h += '<button class="ex-carte' + (f && !f.passe ? ' fait' : '') + '" data-exo="' + esc(e.id) + '"' + (ouvert ? '' : ' disabled') + '>' +
-                '<b>' + esc(e.id) + '</b> ' + esc(e.titre) + '<span>' + marque + '</span></button>';
+                '<b>' + esc(e.id) + '</b> ' + esc(e.titre) + badgeClasse(e.cycle4) + '<span>' + marque + '</span></button>';
         }
         h += '</div>';
     }
@@ -598,8 +655,8 @@ function htmlEvaluation() {
               '<p class="ex-note">Les exercices libres et l\'entraînement ne sont pas disponibles pendant une séance d\'évaluation.</p>';
     }
     return '<p>En évaluation, <b>aucun indice ni solution</b> : l\'élève a ' + ESSAIS_MAX + ' essais par exercice, validés avec le bouton « Valider ». ' +
-        'Un exercice réussi du premier coup rapporte tous ses points, du deuxième 75 %, du troisième 50 %. ' +
-        'Le résultat (note sur 20, temps, essais) est enregistré et un rapport imprimable est proposé à la fin.</p>' +
+        'Seul un comportement exécuté validé rapporte automatiquement des points (100 %, 75 % ou 50 % selon l\'essai). ' +
+        'Une structure de blocs correcte est signalée séparément et reste à faire valider par le professeur ; sa note est provisoire.</p>' +
         '<div class="ex-eval-form"><label>Exercices <select id="ex-eval-niveau"><option value="tous">Tous les niveaux (' + plat.length + ' exercices)</option>' +
         niveauxProposes().map(n => '<option value="' + esc(n.id) + '">' + esc(n.titre) + ' (' + n.exercices.length + ')</option>').join('') + '</select></label>' +
         '<label>Durée maximale (minutes, 0 = illimitée) <input id="ex-eval-min" type="number" min="0" max="180" value="0"></label>' +
@@ -634,13 +691,26 @@ function htmlResultats() {
     return h;
 }
 
+function statutResultat(d) {
+    if (d.nonFait) return 'non traité';
+    if (d.aCorriger) return d.structureOk ? '◇ structure validée, comportement à corriger' : '✎ à corriger';
+    if (d.ok) return '✓ comportement validé';
+    return d.essais === 0 ? '↷ passé' : '✕ échec';
+}
+function statutResultatCsv(d) {
+    if (d.nonFait) return 'non traité';
+    if (d.aCorriger) return d.structureOk ? 'structure validée, comportement à corriger' : 'à corriger';
+    if (d.ok) return 'comportement validé';
+    return d.essais === 0 ? 'passé' : 'échec';
+}
 function ouvrirRapport(r) {
     if (!r) return;
-    const lignes = r.details.map(d => '<tr><td>' + esc(d.id) + '</td><td>' + esc(d.titre) + '</td><td>' + (d.nonFait ? 'non traité' : d.aCorriger ? '✎ à corriger' : d.ok ? '✓ réussi' : d.essais === 0 ? '↷ passé' : '✕ échec') +
+    const lignes = r.details.map(d => '<tr><td>' + esc(d.id) + '</td><td>' + esc(d.titre) + '</td><td>' + esc(statutResultat(d)) +
         '</td><td>' + d.essais + '</td><td>' + fmt(d.secondes) + '</td><td>' + d.points + ' / ' + d.sur + '</td></tr>').join('');
     const v = voile('<div class="ex-haut"><h2>Rapport d\'évaluation</h2><button class="ex-x ex-noprint" data-f="fermer" title="Fermer">✕</button></div>' +
         '<p><b>' + esc(r.nom) + '</b> — ' + esc(new Date(r.date).toLocaleString('fr-FR')) + ' — durée ' + fmt(r.secondes) + (r.motif ? ' (' + esc(r.motif) + ')' : '') + '</p>' +
-        '<p class="ex-grand">Note : <b>' + r.note + ' / 20</b> <small>(' + r.points + ' point' + (r.points > 1 ? 's' : '') + ' sur ' + r.total + ')</small></p>' +
+        '<p class="ex-grand">Note : <b>' + r.note + ' / 20</b> <small>(' + r.points + ' point' + (r.points > 1 ? 's' : '') + ' sur ' + r.total + ')</small>' +
+        (r.details.some(d => d.aCorriger) ? ' <small>— note provisoire, comportements à corriger</small>' : '') + '</p>' +
         '<table class="ex-table"><tr><th>N°</th><th>Exercice</th><th>Résultat</th><th>Essais</th><th>Temps</th><th>Points</th></tr>' + lignes + '</table>' +
         '<div class="ex-boutons ex-noprint">' + (seance ? '<button class="ex-primaire" data-a="rendre">' + window.icone('envoyer') + 'Rendre mon travail</button>' : '') +
         '<button' + (seance ? '' : ' class="ex-primaire"') + ' data-a="imprimer">' + window.icone('imprimante') + 'Imprimer</button><button data-a="csv">Exporter (CSV)</button>' +
@@ -669,7 +739,7 @@ const cell = t => '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"';
 function csvRapport(r) {
     return ['Élève;' + cell(r.nom), 'Date;' + cell(r.date), 'Note /20;' + String(r.note).replace('.', ','), '',
         'N°;Exercice;Résultat;Essais;Secondes;Points;Sur'].concat(r.details.map(d =>
-            [cell(d.id), cell(d.titre), d.nonFait ? 'non traité' : d.ok ? 'réussi' : d.essais === 0 ? 'passé' : 'échec', d.essais, d.secondes, String(d.points).replace('.', ','), d.sur].join(';'))).join('\r\n');
+            [cell(d.id), cell(d.titre), cell(statutResultatCsv(d)), d.essais, d.secondes, String(d.points).replace('.', ','), d.sur].join(';'))).join('\r\n');
 }
 function csvClasse() {
     const tete = ['Élève'].concat(plat.map(e => cell(e.id)), ['Dernière éval. /20']).join(';');
@@ -727,6 +797,10 @@ style.textContent = `
 .ex-corps { padding: 10px 12px 12px; }
 .ex-niveau { font-size: 11px; opacity: .75; text-transform: uppercase; letter-spacing: .04em; }
 .ex-consigne { margin: 6px 0 8px; font-size: 14px; line-height: 1.4; font-weight: 600; }
+.ex-cycle4 { margin: 8px 0; padding: 6px 8px; border: 1px solid var(--bordure-chrome, #555); border-radius: 6px; font-size: 12px; }
+.ex-cycle4 summary { cursor: pointer; font-weight: 700; color: #ffb27a; }
+.ex-cycle4 p { margin: 6px 0; line-height: 1.35; }
+:root[data-theme="light"] .ex-cycle4 summary { color: #a64000; }
 .ex-code { margin: 0 0 8px; padding: 6px 9px; border-radius: 4px; background: rgba(128, 128, 128, 0.16); font: 12.5px/1.45 Consolas, 'Courier New', monospace; white-space: pre; overflow-x: auto; }
 .ex-classe { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px solid currentColor; border-radius: 9px; font-size: 11px; font-weight: 600; line-height: 17px; vertical-align: 2px; }
 .ex-indices { margin: 0 0 8px; padding-left: 20px; } .ex-indices li { margin: 3px 0; color: #ffb27a; }
@@ -845,12 +919,16 @@ window.exercicesSeance = {
         const exercices = (seance.def.exercices || []).map(e => {
             const f = p.faits[e.id], d = evaluation && evaluation.details.find(x => x.id === e.id);
             let statut = 'non fait';
-            if (d) statut = d.nonFait ? 'non fait' : d.aCorriger ? 'à corriger' : d.ok ? 'réussi' : d.essais === 0 ? 'passé' : 'échec';
-            else if (f) statut = f.passe ? 'passé' : f.manuel ? 'à corriger' : 'réussi';
+            if (d) statut = d.nonFait ? 'non fait' : d.aCorriger ? (d.structureOk ? 'structure validée' : 'à corriger') : d.ok ? 'réussi' : d.essais === 0 ? 'passé' : 'échec';
+            else if (f) statut = f.passe ? 'passé' : (f.manuel || f.validation === 'enseignant') ? 'à corriger'
+                : (f.validation === 'structure' || f.structureOk) ? 'structure validée' : 'réussi';
             else if (prog[e.id]) statut = 'commencé';
+            const structureOk = d ? !!d.structureOk : !!(f && f.structureOk);
+            const aCorriger = d ? !!d.aCorriger : !!(f && (f.manuel || f.validation === 'enseignant' || f.validation === 'structure' || f.structureOk));
             return { id: e.id, titre: e.titre, statut, etoiles: f && !f.passe ? f.etoiles : 0, indices: f ? f.indices || 0 : 0,
                      solutionVue: !!(f && f.solution), secondes: d ? d.secondes : f ? f.secondes || 0 : 0,
                      essais: d ? d.essais : null, points: d ? d.points : null, sur: d ? d.sur : (e.points || 1),
+                     validation: (d && d.validation) || (f && f.validation) || validationDe(e), structureOk, aCorriger,
                      blocs: prog[e.id] ? prog[e.id].blocs : null, python: prog[e.id] ? prog[e.id].python : '' };
         });
         return { format: 'rendu-microbit', version: 1, date: new Date().toISOString(),
@@ -862,4 +940,5 @@ window.exercicesSeance = {
 };
 
 window.exercicesTest = { chargerExercices, regleOk, correspond, lancerExercice, ouvrirFenetre, demarrerEvaluation, validerEval,
+    validationDe, decisionValidation, regleComportement, solutionDe, cycle4Html, statutResultat,
     etat: () => ({ session, donnees }), plat: () => plat, reinitialiserEspace, charger, validerTp };

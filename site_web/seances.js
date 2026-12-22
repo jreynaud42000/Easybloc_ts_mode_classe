@@ -45,6 +45,7 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&a
 // Classe visee par un niveau (« classe » de exercices.json, dec. 2026) : pastille a cote du titre du niveau.
 const badgeClasse = n => n && n.classe ? ' <span class="ex-classe" title="Classe visée : ' + esc(n.classe) + '">' + esc(n.classe) + '</span>' : '';
 const moteur = () => window.exercicesSeance;
+const trSeance = (texte, vars) => window.tr ? window.tr(texte, vars) : texte;
 // Types de blocs ignores pour le controle automatique « memes blocs que la solution » : structure et valeurs simples.
 const BLOCS_NEUTRES = ['au_demarrage', 'boucle_infinie', 'math_number', 'text', 'logic_boolean', 'variables_get'];
 
@@ -246,10 +247,63 @@ async function chargerBanque() {
     return banque;
 }
 function brouillonVide() {
-    return { titre: '', classe: '', mode: 'tp', minutes: 0, groupes: 'Groupe 1 :\nGroupe 2 :\nGroupe 3 :', choisis: [], perso: [] };
+    return { titre: '', classe: '', mode: 'tp', minutes: 0, groupes: 'Groupe 1 :\nGroupe 2 :\nGroupe 3 :', choisis: [], perso: [], competences: [] };
 }
 let brouillon = (() => { try { return Object.assign(brouillonVide(), JSON.parse(localStorage.getItem(CLE_BROUILLON) || 'null') || {}); } catch (e) { return brouillonVide(); } })();
 function garderBrouillon() { try { localStorage.setItem(CLE_BROUILLON, JSON.stringify(brouillon)); } catch (e) { /* rien */ } }
+
+// Les filtres ne changent que l'affichage : les identifiants cochés restent dans le brouillon,
+// y compris quand l'exercice correspondant est masqué par le filtre courant.
+function selectionCompetences() {
+    const brute = Array.isArray(brouillon.competences) ? brouillon.competences : [];
+    const api = window.competencesCycle4;
+    return api && banque ? Array.from(api.idsObjectifsSelectionnes(banque, brute)) : brute;
+}
+function banqueFiltre(selection = selectionCompetences()) {
+    const api = window.competencesCycle4;
+    return api && banque ? api.filtrerBanque(banque, selection) : banque;
+}
+function idsVisibles(b) {
+    const api = window.competencesCycle4;
+    return api ? api.idsExercices(b) : [].concat(...(b.niveaux || []).map(n => (n.exercices || []).map(e => e.id)));
+}
+function selectionCases(selection, cases) {
+    const api = window.competencesCycle4;
+    if (api) return api.selectionApresCases(selection, cases);
+    const visibles = new Set(cases.map(c => c.id));
+    const coches = new Set(cases.filter(c => c.checked).map(c => c.id));
+    return Array.from(new Set(selection.filter(id => !visibles.has(id)).concat(Array.from(coches))));
+}
+function basculerIds(selection, ids) {
+    const api = window.competencesCycle4;
+    if (api) return api.basculerSelection(selection, ids);
+    const tous = ids.length > 0 && ids.every(id => selection.includes(id));
+    return tous ? selection.filter(id => !ids.includes(id)) : Array.from(new Set(selection.concat(ids)));
+}
+function majGroupesCompetences(v) {
+    v.querySelectorAll('input[data-competence-groupe]').forEach(groupe => {
+        const cases = Array.from(groupe.closest('.se-competence').querySelectorAll('input[data-competence]'));
+        const coches = cases.filter(c => c.checked).length;
+        groupe.checked = cases.length > 0 && coches === cases.length;
+        groupe.indeterminate = coches > 0 && coches < cases.length;
+    });
+}
+function changerFiltreCompetence(cible, rafraichir) {
+    const selection = new Set(selectionCompetences());
+    if (cible.dataset.competenceGroupe) {
+        const cases = Array.from(cible.closest('.se-competence').querySelectorAll('input[data-competence]'));
+        for (const c of cases) {
+            if (cible.checked) selection.add(c.dataset.competence);
+            else selection.delete(c.dataset.competence);
+        }
+    } else if (cible.dataset.competence) {
+        if (cible.checked) selection.add(cible.dataset.competence);
+        else selection.delete(cible.dataset.competence);
+    }
+    brouillon.competences = Array.from(selection);
+    garderBrouillon();
+    rafraichir();
+}
 
 // « Groupe 1 : Léa, Tom » -> { nom: 'Groupe 1', eleves: ['Léa', 'Tom'] }
 function lireGroupes(texte) {
@@ -399,7 +453,7 @@ async function fenetreEnseignant(onglet = 'creer') {
         clearInterval(suiviClasse); suiviClasse = null;
         if (o === 'classe') { await montrerClasse(v); return; }
         $('#se-contenu', v).innerHTML = o === 'creer' ? await htmlCreer() : htmlRamasser();
-        if (o === 'creer') majMode(v);
+        if (o === 'creer') { majMode(v); majGroupesCompetences(v); }
     };
     v.addEventListener('click', async ev => {
         const o = ev.target.closest('[data-onglet]');
@@ -418,7 +472,13 @@ async function fenetreEnseignant(onglet = 'creer') {
         lireFormulaire(v);
         if (ev.target.id === 'se-mode') majMode(v);
     });
-    v.addEventListener('change', ev => { if (courant === 'creer') { lireFormulaire(v); majMode(v); } });
+    v.addEventListener('change', ev => {
+        if (courant !== 'creer') return;
+        lireFormulaire(v); majMode(v);
+        if (ev.target.matches('input[data-competence], input[data-competence-groupe]')) {
+            changerFiltreCompetence(ev.target, () => montrer('creer'));
+        }
+    });
     // Glisser-deposer des fichiers rendus sur la fenetre
     v.addEventListener('dragover', ev => { if (courant === 'ramasser') ev.preventDefault(); });
     v.addEventListener('drop', async ev => {
@@ -428,6 +488,39 @@ async function fenetreEnseignant(onglet = 'creer') {
         montrer('ramasser');
     });
     await montrer(onglet);
+}
+
+function htmlFiltresCompetences(b, selection) {
+    const api = window.competencesCycle4;
+    const groupes = api ? api.groupes(b) : [];
+    if (!groupes.length) return '';
+    const actifs = new Set(selection);
+    const compteurs = {};
+    for (const n of b.niveaux || []) for (const e of n.exercices || []) {
+        for (const id of e.competences || []) compteurs[id] = (compteurs[id] || 0) + 1;
+    }
+    let h = '<details class="se-filtres" open><summary>' + esc(trSeance('Filtrer par compétences cycle 4')) +
+        ' <small>' + selection.length + ' ' + esc(trSeance(selection.length > 1 ? 'objectifs sélectionnés' : 'objectif sélectionné')) + '</small></summary>' +
+        '<p class="ex-note">' + esc(trSeance('Une grande compétence inclut tous ses objectifs. Plusieurs compétences cochées affichent leur union ; les exercices déjà cochés restent sélectionnés même s’ils sont masqués.')) + '</p>' +
+        '<div class="se-competences">';
+    for (const groupe of groupes) {
+        const objectifs = groupe.objectifs || [];
+        const ids = objectifs.map(o => o.id);
+        const coches = ids.filter(id => actifs.has(id)).length;
+        h += '<fieldset class="se-competence"><legend><label><input type="checkbox" data-competence-groupe="' + esc(groupe.id) + '"' +
+            (ids.length && coches === ids.length ? ' checked' : '') + '> <b>' + esc(groupe.titre) + '</b></label> <small>' + esc(groupe.reference) + '</small></legend>' +
+            '<div class="se-objectifs">';
+        for (const objectif of objectifs) {
+            const classes = (objectif.classes || []).join(', ');
+            const info = [objectif.reference, classes, (compteurs[objectif.id] || 0) + ' exercice' + ((compteurs[objectif.id] || 0) > 1 ? 's' : '')].filter(Boolean).join(' · ');
+            h += '<label class="se-objectif" title="' + esc(info) + '"><input type="checkbox" data-competence="' + esc(objectif.id) + '"' +
+                (actifs.has(objectif.id) ? ' checked' : '') + '> ' + esc(objectif.titre) + ' <small>(' + (compteurs[objectif.id] || 0) + ')</small></label>';
+        }
+        h += '</div></fieldset>';
+    }
+    h += '</div><div class="ex-boutons"><button class="se-petit" data-a="effacer-competences"' + (selection.length ? '' : ' disabled') + '>' +
+        esc(trSeance('Effacer les filtres')) + '</button></div></details>';
+    return h;
 }
 
 async function htmlCreer() {
@@ -441,11 +534,23 @@ async function htmlCreer() {
         '<label id="se-minutes-l">Durée maximale (minutes, 0 = illimitée) <input id="se-minutes" type="number" min="0" max="180" value="' + (Number(brouillon.minutes) || 0) + '"></label></div>';
     h += '<h3>Groupes <small>une ligne par groupe ; les prénoms après « : » sont facultatifs</small></h3>' +
         '<textarea id="se-groupes" rows="4" spellcheck="false" placeholder="Groupe 1 : Léa, Tom">' + esc(brouillon.groupes) + '</textarea>';
-    h += '<h3>Exercices de la banque <small>' + choisis.size + ' choisi' + (choisis.size > 1 ? 's' : '') + '</small></h3>';
-    for (const n of b.niveaux || []) {
-        h += '<div class="se-niveau"><b>' + esc(n.titre) + '</b>' + badgeClasse(n) + ' <button class="se-petit" data-a="tout-niveau" data-niveau="' + esc(n.id) + '">tout</button>' +
-            '<div class="se-cases">' + n.exercices.map(e => '<label title="' + esc(e.consigne) + '"><input type="checkbox" data-exo="' + esc(e.id) + '"' +
-            (choisis.has(e.id) ? ' checked' : '') + '> ' + esc(e.id) + ' · ' + esc(e.titre) + '</label>').join('') + '</div></div>';
+    const selection = selectionCompetences();
+    const bVisible = banqueFiltre(selection);
+    const visibles = new Set(idsVisibles(bVisible));
+    const tousVisiblesCoches = visibles.size > 0 && Array.from(visibles).every(id => choisis.has(id));
+    h += htmlFiltresCompetences(b, selection);
+    h += '<h3>' + esc(trSeance('Exercices de la banque')) + ' <small>' + choisis.size + ' ' + esc(trSeance(choisis.size > 1 ? 'choisis' : 'choisi')) +
+        ' · ' + visibles.size + ' ' + esc(trSeance(visibles.size > 1 ? 'visibles' : 'visible')) + '</small></h3>';
+    if (selection.length) {
+        h += '<div class="se-resultat-filtre"><span>' + esc(trSeance('Exercices correspondant à au moins une compétence cochée.')) + '</span> ' +
+            '<button class="se-petit" data-a="tout-filtre"' + (visibles.size ? '' : ' disabled') + '>' +
+            esc(trSeance(tousVisiblesCoches ? 'Tout désélectionner' : 'Tout sélectionner')) + '</button></div>';
+    }
+    if (!visibles.size) h += '<p class="ex-note">' + esc(trSeance('Aucun exercice ne correspond aux compétences cochées.')) + '</p>';
+    for (const n of bVisible.niveaux || []) {
+        h += '<div class="se-niveau"><b>' + esc(n.titre) + '</b>' + badgeClasse(n) + ' <button class="se-petit" data-a="tout-niveau" data-niveau="' + esc(n.id) + '">' + esc(trSeance('tout')) + '</button>' +
+            '<div class="se-cases">' + n.exercices.map(e => '<label title="' + esc((e.cycle4 ? e.cycle4.reference + ' — ' + e.cycle4.objectif + '\n\n' : '') + e.consigne) + '"><input type="checkbox" data-exo="' + esc(e.id) + '"' +
+            (choisis.has(e.id) ? ' checked' : '') + '> ' + esc(e.id) + ' · ' + esc(e.titre) + badgeClasse(e.cycle4) + '</label>').join('') + '</div></div>';
     }
     h += '<h3>Vos exercices <small>créés à partir du programme ouvert dans l\'éditeur</small></h3>';
     h += brouillon.perso.length ? '<table class="ex-table"><tr><th>N°</th><th>Titre</th><th>Programme actuel utilisé comme</th><th>Points</th><th></th></tr>' +
@@ -456,7 +561,7 @@ async function htmlCreer() {
     h += '<details class="se-nouveau"><summary>+ Ajouter un exercice à partir du programme ouvert</summary>' +
         '<div class="se-form"><label>Titre <input id="se-p-titre" type="text" maxlength="50" placeholder="Feu tricolore"></label>' +
         '<label>Points <input id="se-p-points" type="number" min="1" max="10" value="1"></label></div>' +
-        '<label class="se-libre">Consigne <textarea id="se-p-consigne" rows="2" placeholder="Programme un feu tricolore : vert 3 s, orange 1 s, rouge 3 s."></textarea></label>' +
+        '<label class="se-libre">Consigne <textarea id="se-p-consigne" rows="2" placeholder="Programme un feu tricolore : vert 3 s, orange 3 s, rouge 3 s."></textarea></label>' +
         '<label class="se-libre">Indices (un par ligne, facultatif) <textarea id="se-p-indices" rows="2"></textarea></label>' +
         '<label class="se-libre">Le programme ouvert dans l\'éditeur sert de <select id="se-p-usage">' +
         '<option value="auto">solution, avec contrôle automatique (l\'élève doit utiliser les mêmes blocs)</option>' +
@@ -479,8 +584,11 @@ function lireFormulaire(v) {
     if (val('se-mode') !== undefined) brouillon.mode = val('se-mode');
     if (val('se-minutes') !== undefined) brouillon.minutes = Math.max(0, Math.min(180, Number(val('se-minutes')) || 0));
     if (val('se-groupes') !== undefined) brouillon.groupes = val('se-groupes');
-    const cases = v.querySelectorAll('input[data-exo]');
-    if (cases.length) brouillon.choisis = Array.from(cases).filter(c => c.checked).map(c => c.dataset.exo);
+    const cases = Array.from(v.querySelectorAll('input[data-exo]'));
+    if (cases.length) {
+        // Conserver les choix masqués par le filtre, tout en appliquant les cases visibles.
+        brouillon.choisis = selectionCases(brouillon.choisis, cases.map(c => ({ id: c.dataset.exo, checked: c.checked })));
+    }
     garderBrouillon();
 }
 function majMode(v) {
@@ -491,11 +599,16 @@ function majMode(v) {
 async function actionCreer(a, v, rafraichir) {
     const act = a.dataset.a;
     lireFormulaire(v);
-    if (act === 'tout-niveau') {
-        const n = (banque.niveaux || []).find(x => x.id === a.dataset.niveau);
+    if (act === 'effacer-competences') {
+        brouillon.competences = []; garderBrouillon(); rafraichir();
+    } else if (act === 'tout-filtre') {
+        const ids = idsVisibles(banqueFiltre());
+        brouillon.choisis = basculerIds(brouillon.choisis, ids);
+        garderBrouillon(); rafraichir();
+    } else if (act === 'tout-niveau') {
+        const n = (banqueFiltre().niveaux || []).find(x => x.id === a.dataset.niveau);
         const ids = n ? n.exercices.map(e => e.id) : [];
-        const tous = ids.every(id => brouillon.choisis.includes(id));
-        brouillon.choisis = tous ? brouillon.choisis.filter(id => !ids.includes(id)) : Array.from(new Set(brouillon.choisis.concat(ids)));
+        brouillon.choisis = basculerIds(brouillon.choisis, ids);
         garderBrouillon(); rafraichir();
     } else if (act === 'suppr-perso') {
         brouillon.perso.splice(Number(a.dataset.i), 1); garderBrouillon(); rafraichir();
@@ -529,7 +642,7 @@ async function actionCreer(a, v, rafraichir) {
         brouillon = { titre: d.titre || '', classe: d.classe || '', mode: d.mode || 'tp', minutes: d.minutes || 0,
                       groupes: texteGroupes(d.groupes || []), id: d.id,
                       choisis: d.exercices.filter(e => idsBanque.has(e.id) && !/^P\d+$/.test(e.id)).map(e => e.id),
-                      perso: d.exercices.filter(e => /^P\d+$/.test(e.id)) };
+                      perso: d.exercices.filter(e => /^P\d+$/.test(e.id)), competences: [] };
         garderBrouillon(); rafraichir();
     } else if (act === 'telecharger') {
         const erreur = $('#se-erreur', v);
@@ -576,7 +689,14 @@ async function ajouterRendus(fichiers) {
     return ajoutes;
 }
 
-const SYMBOLES = { 'réussi': '✓', 'à corriger': '✎', 'commencé': '…', 'passé': '↷', 'échec': '✕', 'non fait': '·' };
+const SYMBOLES = { 'réussi': '✓', 'structure validée': '◇', 'à corriger': '✎', 'commencé': '…', 'passé': '↷', 'échec': '✕', 'non fait': '·' };
+function resumeValidations(exercices) {
+    const comportements = exercices.filter(e => e.statut === 'réussi').length;
+    const structures = exercices.filter(e => e.statut === 'structure validée').length;
+    return comportements + ' ' + window.tr(comportements > 1 ? 'comportements' : 'comportement') + ' · ' +
+        structures + ' ' + window.tr(structures > 1 ? 'structures' : 'structure');
+}
+function noteProvisoire(exercices) { return exercices.some(e => e.aCorriger || e.statut === 'à corriger'); }
 function cellule(e) {
     let t = SYMBOLES[e.statut] || '·';
     if (e.statut === 'réussi' && e.etoiles) t += ' ' + e.etoiles + '★';
@@ -598,21 +718,21 @@ function htmlRamasser() {
         const s = liste[0].seance, exos = liste[0].exercices;
         h += '<h3>' + esc(s.titre) + ' <small>' + esc(s.classe) + ' · ' + (s.mode === 'eval' ? 'évaluation' : 'entraînement') + ' · ' + liste.length + ' rendu' + (liste.length > 1 ? 's' : '') + '</small></h3>';
         h += '<div class="ex-defile"><table class="ex-table ex-classe se-table"><tr><th>Groupe</th><th>Élève(s)</th>' +
-            exos.map(e => '<th title="' + esc(e.titre) + '">' + esc(e.id) + '</th>').join('') + '<th>Réussis</th>' + (s.mode === 'eval' ? '<th>Note /20</th>' : '') + '<th>Rendu le</th></tr>';
+            exos.map(e => '<th title="' + esc(e.titre) + '">' + esc(e.id) + '</th>').join('') + '<th>Validations</th>' + (s.mode === 'eval' ? '<th>Note /20</th>' : '') + '<th>Rendu le</th></tr>';
         for (const r of liste) {
             const k = rendus.indexOf(r);
-            const reussis = r.exercices.filter(e => e.statut === 'réussi').length;
+            const validations = resumeValidations(r.exercices);
             h += '<tr><td>' + esc(r.groupe) + '</td><td>' + esc(r.eleves.join(', ')) + '</td>' +
                 r.exercices.map((e, j) => '<td>' + (e.blocs ? '<button class="se-cell" data-a="voir" data-r="' + k + '" data-e="' + j + '" title="Ouvrir le programme : ' +
                     esc(e.titre) + ' (' + esc(e.statut) + ')">' + esc(cellule(e)) + '</button>' : '<span title="' + esc(e.statut) + '">' + esc(cellule(e)) + '</span>') + '</td>').join('') +
-                '<td>' + reussis + '/' + r.exercices.length + '</td>' + (s.mode === 'eval' ? '<td><b>' + (r.evaluation ? r.evaluation.note : '—') + '</b>' +
-                    (r.exercices.some(e => e.statut === 'à corriger') ? ' <span title="Note provisoire : des exercices sont à corriger par vous (comptés 0 pour l\'instant)">*</span>' : '') + '</td>' : '') +
+                '<td>' + validations + '</td>' + (s.mode === 'eval' ? '<td><b>' + (r.evaluation ? r.evaluation.note : '—') + '</b>' +
+                    (noteProvisoire(r.exercices) ? ' <span title="Note provisoire : des comportements sont à corriger par vous (comptés 0 pour l\'instant)">*</span>' : '') + '</td>' : '') +
                 '<td>' + esc(new Date(r.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })) + '</td></tr>';
         }
         h += '</table></div>';
     }
-    h += '<p class="ex-note">✓ réussi (★ étoiles) · ✎ à corriger par vous · … commencé · ↷ passé · ✕ échec · · non fait. ' +
-        'Cliquez sur une case pour ouvrir le programme de l\'élève. * Note provisoire : les exercices « à corriger » comptent 0 tant que vous ne les avez pas notés.</p>';
+    h += '<p class="ex-note">✓ comportement validé (★ étoiles) · ◇ structure validée, comportement à valider · ✎ à corriger par vous · … commencé · ↷ passé · ✕ échec · · non fait. ' +
+        'Cliquez sur une case pour ouvrir le programme de l\'élève. * Note provisoire : les comportements à corriger comptent 0 tant que vous ne les avez pas notés.</p>';
     h += '<div class="ex-boutons ex-noprint"><button data-a="choisir">Ajouter des fichiers…</button><button data-a="csv">Exporter (CSV)</button>' +
         '<button data-a="imprimer">' + window.icone('imprimante') + 'Imprimer</button><button class="ex-danger" data-a="vider">Vider la liste</button></div>';
     return h;
@@ -625,13 +745,13 @@ function csvRendus() {
     for (const r of rendus) (parSeance[r.seance.id] = parSeance[r.seance.id] || []).push(r);
     for (const liste of Object.values(parSeance)) {
         const exos = liste[0].exercices;
-        lignes.push(['Séance', 'Classe', 'Groupe', 'Élève'].concat(exos.map(e => e.id + ' ' + e.titre), ['Réussis', 'Note /20', 'Rendu le']).map(cell).join(';'));
+        lignes.push(['Séance', 'Classe', 'Groupe', 'Élève'].concat(exos.map(e => e.id + ' ' + e.titre), ['Validations', 'Note /20', 'Rendu le']).map(cell).join(';'));
         for (const r of liste) {
             // Une ligne par eleve (un binome = deux lignes avec les memes resultats), pratique pour reporter les notes.
             for (const eleve of r.eleves) {
                 lignes.push([r.seance.titre, r.seance.classe, r.groupe, eleve].concat(
                     r.exercices.map(e => e.statut + (e.statut === 'réussi' && e.etoiles ? ' ' + e.etoiles + '★' : '') + (e.points != null ? ' ' + e.points + '/' + e.sur : '')),
-                    [r.exercices.filter(e => e.statut === 'réussi').length + '/' + r.exercices.length,
+                    [resumeValidations(r.exercices),
                      r.evaluation ? String(r.evaluation.note).replace('.', ',') : '', new Date(r.date).toLocaleString('fr-FR')]).map(cell).join(';'));
             }
         }
@@ -722,18 +842,19 @@ function afficherSuivi(e, v) {
         ' · ' + nb(rendus, '{n} rendu définitif', '{n} rendus définitifs') + '</small></h3>';
     if (!e.groupes.length) { zone.innerHTML = h + '<p class="ex-note">Personne n\'a encore rejoint la séance.</p>'; return; }
     h += '<div class="ex-defile"><table class="ex-table ex-classe se-table"><tr><th></th><th>Groupe</th><th>Élève(s)</th><th>En cours</th>' +
-        exos.map(x => '<th title="' + esc(x.titre) + '">' + esc(x.id) + '</th>').join('') + '<th>Réussis</th>' + (e.seance.mode === 'eval' ? '<th>Note /20</th>' : '') +
+        exos.map(x => '<th title="' + esc(x.titre) + '">' + esc(x.id) + '</th>').join('') + '<th>Validations</th>' + (e.seance.mode === 'eval' ? '<th>Note /20</th>' : '') +
         '<th>Rendu</th></tr>';
     e.groupes.forEach((g, k) => {
-        const reussis = g.exercices.filter(x => x.statut === 'réussi').length;
+        const validations = resumeValidations(g.exercices);
         h += '<tr><td title="' + (g.en_ligne ? 'connecté' : 'pas de nouvelles depuis ' + g.depuis_s + ' s') + '"><span class="se-pastille' + (g.en_ligne ? ' se-en-ligne' : '') + '" role="img" aria-label="' + (g.en_ligne ? 'connecté' : 'hors ligne') + '"></span></td>' +
             '<td>' + esc(g.groupe) + '</td><td>' + esc(g.eleves.join(', ')) + '</td><td>' + esc(g.exercice || '—') + '</td>' +
             g.exercices.map((x, j) => '<td><button class="se-cell" data-a="voir-classe" data-g="' + k + '" data-e="' + j + '" title="Ouvrir le programme : ' +
                 esc(x.titre) + ' (' + esc(x.statut) + ')">' + esc(cellule(x)) + '</button></td>').join('') +
-            '<td>' + reussis + '/' + g.exercices.length + '</td>' + (e.seance.mode === 'eval' ? '<td><b>' + (g.evaluation ? g.evaluation.note : '—') + '</b></td>' : '') +
+            '<td>' + validations + '</td>' + (e.seance.mode === 'eval' ? '<td><b>' + (g.evaluation ? g.evaluation.note : '—') + '</b>' +
+                (noteProvisoire(g.exercices) ? ' <span title="Note provisoire : des comportements sont à corriger">*</span>' : '') + '</td>' : '') +
             '<td>' + (g.final ? '✓ ' + esc(new Date(g.rendu_le * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) : '—') + '</td></tr>';
     });
-    zone.innerHTML = h + '</table></div><p class="ex-note"><span class="se-pastille se-en-ligne"></span> connecté · <span class="se-pastille"></span> pas de nouvelles depuis plus de 45 s · ✓ réussi (★ étoiles) · ✎ à corriger · … commencé · ' +
+    zone.innerHTML = h + '</table></div><p class="ex-note"><span class="se-pastille se-en-ligne"></span> connecté · <span class="se-pastille"></span> pas de nouvelles depuis plus de 45 s · ✓ comportement validé · ◇ structure validée, comportement à valider · ✎ à corriger · … commencé · ' +
         '↷ passé · ✕ échec · · non fait. Le travail est enregistré même sans « Rendre » (envoi automatique).</p>';
 }
 
@@ -833,6 +954,17 @@ style.textContent = `
   color: var(--texte-saisie, #e6e6e6); font-family: inherit; font-size: 13px; }
 #ex-voile textarea { width: 100%; box-sizing: border-box; resize: vertical; }
 .se-niveau { margin: 6px 0 10px; }
+.se-filtres { margin: 10px 0; padding: 8px 10px; border: 1px solid var(--bordure-chrome, #555); border-radius: 6px; }
+.se-filtres > summary { cursor: pointer; font-weight: 600; }
+.se-competences { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; margin-top: 8px; }
+.se-competence { min-width: 0; margin: 0; padding: 6px 8px; border: 1px solid var(--bordure-chrome, #555); border-radius: 5px; }
+.se-competence legend { max-width: 100%; font-size: 12px; }
+.se-competence legend label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.se-objectifs { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+.se-objectif { display: flex; align-items: flex-start; gap: 5px; font-size: 11px; cursor: pointer; }
+.se-objectif input { flex: 0 0 auto; margin-top: 2px; }
+.se-objectif small { opacity: .75; white-space: nowrap; }
+.se-resultat-filtre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
 .se-cases { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0; font-size: 12px; }
 .se-cases label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 #ex-voile .se-petit { font-size: 11px; padding: 1px 8px; }

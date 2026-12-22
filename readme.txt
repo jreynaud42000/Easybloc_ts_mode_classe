@@ -2631,3 +2631,33 @@ portail en simulation, montage, scenes Table et Jardin.
     - Cables : gaine sombre + trait colore par sous-reseau (reseauDuLien(), via segment()), WiFi en pointilles ronds ;
       legende « Cables par reseau » placee sous les appareils. Lien sans adresse connue : gris.
     - reseau.css : .rv-lien-gaine, .rv-legende-*, nom en currentColor ; langue-en.js : « Câbles par réseau ».
+
+78. REFERENTIEL CYCLE 4 ET VALIDATION PEDAGOGIQUE (dec. 2026)
+    - Référence : projet d'aménagement des programmes de technologie du cycle 4, juin 2025. La page 1 du PDF précise
+      qu'il s'agit d'un projet non engageant : les correspondances sont pédagogiques, pas une certification officielle.
+    - Chaque exercice de exercices.json contient un objet « cycle4 » autonome : classe, reference, objectif, besoin,
+      analyse, protocole, critere et validation. Ces informations restent dans la séance exportée. Le panneau Mission
+      les présente dans une section dépliable « Cycle 4 ».
+    - Sélection par compétences dans « Espace enseignant > Préparer une séance » : le référentiel
+      « referentiel_competences » contient 7 grandes compétences et 32 objectifs précis, avec classes et pages PDF.
+      Chaque exercice porte un tableau « competences » d’identifiants d’objectifs (plusieurs tags possibles).
+      Une grande compétence cochée inclut ses objectifs ; plusieurs compétences forment une union. Le filtre ne
+      supprime aucun choix : les exercices cochés puis masqués restent dans la séance, et « Tout sélectionner »
+      ne concerne que les exercices visibles. Les métadonnées « cycle4 » sont conservées séparément.
+    - Trois validations sont distinguées : « structure » (blocs attendus, sans réussite comportementale automatique),
+      « comportement » (fait exécuté vérifié : ping, web ou MQTT) et « enseignant » (production à corriger).
+      En évaluation, seule la validation du comportement rapporte automatiquement des points. Une structure correcte
+      est signalée séparément et la note reste provisoire tant que le comportement n'a pas été validé.
+    - Les niveaux ont été réorganisés selon les pages 39-40 et 57-59 du PDF. Les IDs des exercices sont conservés pour
+      ne pas perdre les progressions. Le niveau c4 ajoute huit activités d'analyse, de mesure et de validation, avec :
+      donnees/temperature_supervision.csv, aide/reseau/routage_cycle4.html et aide/reseau/chiffrement_cycle4.html.
+    - Migration reproductible : python outils/mise_a_jour_cycle4.py
+      Le script est idempotent et fait autorité pour les métadonnées cycle4 et le référentiel de compétences ;
+      le relancer réapplique son contenu. Le filtrage est dans competences.js, chargé avant seances.js.
+    - Copie du site statique : python outils/synchroniser_site_web.py
+      Vérification sans écriture : python outils/synchroniser_site_web.py --check
+    - Tests : python -m unittest discover -s outils/tests -p "test_*.py" -v
+              node outils/tests/test_exercices_engine.mjs
+              node outils/tests/test_competences.mjs
+              node outils/tests/test_seances_competences.mjs
+    - Traductions anglaises des nouveaux contenus : langue-cycle4-en.js, chargé après langue-en.js dans index.html.

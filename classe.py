@@ -127,7 +127,9 @@ def seance_pour_eleves(seance):
     if seance.get("mode") != "eval":
         return seance
     copie = dict(seance)
-    copie["exercices"] = [{k: v for k, v in e.items() if k not in ("solution", "indices")} for e in seance.get("exercices", [])]
+    copie["exercices"] = [{k: v for k, v in e.items()
+                           if k not in ("solution", "solution_reseau", "solutions_par_carte", "indices")}
+                          for e in seance.get("exercices", [])]
     return copie
 
 
@@ -162,7 +164,8 @@ def envoyer(donnees):
             "groupe": rendu.get("groupe", ""), "eleves": rendu["eleves"], "vu": time.time(), "fichier": chemin,
             "exercice": donnees.get("exercice") or precedent.get("exercice", ""), "final": rendu["final"],
             "rendu_le": time.time() if final else precedent.get("rendu_le"),
-            "exercices": [{k: e.get(k) for k in ("id", "titre", "statut", "etoiles", "points", "sur")} for e in rendu["exercices"]],
+            "exercices": [{k: e.get(k) for k in ("id", "titre", "statut", "etoiles", "points", "sur",
+                                                   "validation", "structureOk", "aCorriger")} for e in rendu["exercices"]],
             "evaluation": rendu.get("evaluation"),
         }
     return {"ok": True, "final": final, "heure": datetime.datetime.now().strftime("%H:%M")}

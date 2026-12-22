@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Cycle 4 — Routage débranché</title>
+<style>body{font-family:Arial,sans-serif;max-width:900px;margin:2em auto;line-height:1.5;color:#222}table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #777;padding:.5em;text-align:left}.schema{padding:1em;background:#f2f2f2;font-family:monospace}@media print{body{margin:0}.no-print{display:none}}</style></head>
+<body><h1>Activité débranchée — tables de routage fournies</h1>
+<p><b>C4.7 · 3e · PDF p. 34-35.</b> Aucun ordinateur n’est nécessaire. Lis la topologie et les tables, puis réponds aux questions sur papier.</p>
+<h2>1. Topologie</h2><p class="schema">micro:bit 192.168.1.10/24 — Switch — Routeur 1 (172.16.0.1) === 172.16.0.0/24 === (172.16.0.2) Routeur 2 — Serveur MQTT 10.0.0.5/24</p>
+<p>La micro:bit a pour passerelle 192.168.1.1. Le serveur a pour passerelle 10.0.0.1.</p>
+<h2>2. Tables fournies</h2><h3>Routeur 1</h3><table><tr><th>Réseau destination</th><th>Masque</th><th>Via</th></tr><tr><td>10.0.0.0</td><td>255.255.255.0</td><td>172.16.0.2</td></tr></table>
+<h3>Routeur 2</h3><table><tr><th>Réseau destination</th><th>Masque</th><th>Via</th></tr><tr><td>192.168.1.0</td><td>255.255.255.0</td><td>172.16.0.1</td></tr></table>
+<h2>3. Questions</h2><ol><li>Trace le trajet de la requête de 192.168.1.10 vers 10.0.0.5 en associant chaque saut à une table.</li><li>Trace le trajet de la réponse en sens inverse.</li><li>Explique pourquoi le routeur 2 a besoin de la route vers 192.168.1.0.</li><li>Que deviendrait la réponse si cette route était absente ?</li></ol>
+<p><b>Critère de réussite :</b> les deux trajets et le rôle de chaque route sont justifiés sans utiliser la simulation.</p>
+</body></html>

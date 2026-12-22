@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Cycle 4 — Chiffrement et intégrité</title>
+<style>body{font-family:Arial,sans-serif;max-width:900px;margin:2em auto;line-height:1.5;color:#222}table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #777;padding:.5em;text-align:left}@media print{body{margin:0}}</style></head>
+<body><h1>Chiffrement, confidentialité et intégrité</h1>
+<p><b>C4.8 · 3e · PDF p. 35.</b> Lis le scénario et réponds sans ressource externe.</p>
+<h2>Scénario</h2><p>Une station météo transmet la température et la position d’une salle à un serveur. Un élève utilise le WiFi du collège. Une autre personne peut observer le réseau local.</p>
+<table><tr><th>Protocole</th><th>Ce qu’un observateur peut faire</th><th>Protection attendue</th></tr>
+<tr><td>HTTP</td><td>Lire les requêtes et les mesures si aucune autre protection n’est présente.</td><td>Aucune confidentialité apportée par HTTP seul.</td></tr>
+<tr><td>HTTPS</td><td>Observer les métadonnées visibles, mais pas lire directement le contenu chiffré.</td><td>Confidentialité et vérification de l’intégrité du contenu en transit.</td></tr></table>
+<h2>Questions</h2><ol><li>Quelle information personnelle ou sensible le scénario fait-il circuler ?</li><li>Distingue le risque de lecture et le risque de modification.</li><li>Associe confidentialité et intégrité à une protection et à un risque.</li><li>Justifie HTTP ou HTTPS pour la station. Le chiffrement protège-t-il contre toutes les menaces ?</li></ol>
+<p><b>Critère de réussite :</b> les deux propriétés et les limites du chiffrement sont distinguées et justifiées.</p>
+</body></html>
