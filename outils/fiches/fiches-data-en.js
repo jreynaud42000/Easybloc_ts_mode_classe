@@ -840,7 +840,7 @@ window.FICHES_EN = {
     savoir: [
       'The sensor uses pins **P1** (trigger) and **P2** (echo), fixed by the robot: they cannot be used for anything else.',
       'It returns **0** when no echo comes back (obstacle too far, or a surface that absorbs sound).',
-      'In the simulator, set the distance with the robot\'s distance slider.',
+      'In the simulator, set the distance with the robot\'s distance slider. If there are obstacles on the track, the slider is locked: the distance is measured to the obstacle.',
     ],
     legende: 'The distance measured in front of the robot shows every second on the LED matrix.',
   },
@@ -1069,7 +1069,7 @@ window.FICHES_EN = {
     ],
     savoir: [
       'The sensor is read on pin **P0**, unless the ‘Kitrobot v2: ultrasonic sensor on …’ block gives another one.',
-      'In the simulator, set the distance with the robot\'s distance slider.',
+      'In the simulator, set the distance with the robot\'s distance slider. If there are obstacles on the track, the slider is locked: the distance is measured to the obstacle.',
     ],
     legende: 'The distance measured in front of the robot shows every second on the LED matrix.',
   },
@@ -1352,7 +1352,7 @@ window.FICHES_EN = {
     savoir: [
       'The sensor uses pins **P13** (trigger) and **P14** (echo), fixed by the robot: they cannot be used for anything else.',
       'It returns **0** when no echo comes back (obstacle too far, or a surface that absorbs sound).',
-      'In the simulator, set the distance with the robot\'s distance slider.',
+      'In the simulator, set the distance with the robot\'s distance slider. If there are obstacles on the track, the slider is locked: the distance is measured to the obstacle.',
     ],
     legende: 'The distance measured in front of the robot shows every second on the LED matrix.',
   },

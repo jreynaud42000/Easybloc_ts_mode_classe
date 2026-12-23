@@ -99,7 +99,9 @@ function scriptEssayer() {
 }
 
 function couleurBloc(type) {
-  try { var ws = new Blockly.Workspace(); var b = ws.newBlock(type); var c = b.getColour(); ws.dispose(); return c; }
+  try { var ws = new Blockly.Workspace(); var b = ws.newBlock(type); var c = b.getColour(), s = b.getStyleName(); ws.dispose();
+    // Blocs coloriés par un style du thème (listes) : noir hors de l'éditeur, d'où un bandeau noir.
+    return c === '#000000' && s === 'list_blocks' ? '#88009b' : c; }
   catch (e) { return '#6a2c91'; }
 }
 

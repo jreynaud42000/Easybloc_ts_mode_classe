@@ -7876,7 +7876,7 @@
           "titre": "Mesurer la distance d’arrêt du robot",
           "consigne": "À partir du programme du Maqueen, définis un protocole pour mesurer sa distance d’arrêt à trois vitesses. Compare chaque mesure à l’exigence de 15 cm et conclus.",
           "indices": [
-            "Choisis une vitesse, une méthode de mesure et trois essais reproductibles.",
+            "Choisis trois vitesses, une méthode de mesure et trois essais reproductibles par vitesse.",
             "Consigne les distances dans un tableau et calcule une valeur représentative.",
             "Compare la valeur représentative à 15 cm et propose une amélioration."
           ],
@@ -7886,7 +7886,7 @@
             "reference": "PDF p. 23-24",
             "objectif": "Définir et mettre en œuvre un protocole de mesure de performance.",
             "besoin": "Valider la distance d’arrêt d’un robot mobile par rapport à une exigence de sécurité.",
-            "analyse": "Choisir les grandeurs, les essais et le mode de calcul représentative.",
+            "analyse": "Choisir les grandeurs, les essais et le mode de calcul d’une valeur représentative.",
             "protocole": "Réaliser trois essais à trois vitesses avec le même protocole et comparer les résultats à 15 cm.",
             "critere": "Le protocole est reproductible et la conclusion compare explicitement les mesures à 15 cm.",
             "validation": "enseignant"
@@ -7899,7 +7899,7 @@
         {
           "id": "C4.2",
           "titre": "Valider le seuil du lampadaire",
-          "consigne": "Mesure le seuil de bascule jour/nuit du LAMP:bit avec un protocole et un instrument de mesure choisis. Compare le résultat à l’exigence fournie par l’enseignant.",
+          "consigne": "Mesure le seuil de bascule jour/nuit du LAMP:bit en suivant le protocole fourni par l’enseignant, avec un instrument de mesure que tu choisis. Compare le résultat à l’exigence fournie.",
           "indices": [
             "Définis ce que signifie « jour » et « nuit » avec une exigence mesurable.",
             "Répète les mesures en faisant varier lentement la lumière.",
@@ -7924,7 +7924,7 @@
         {
           "id": "C4.3",
           "titre": "Schématiser la chaîne d’information de la pergola",
-          "consigne": "Dessine la chaîne d’information de la pergola : capteurs pluie et niveau d’eau, traitement, lames et éclairage. Fais ensuite valider le schéma par des essais pluie/sec.",
+          "consigne": "Dessine la chaîne d’information de la pergola : capteur d’eau (pluie et niveau d’eau), traitement, lames et éclairage. Fais ensuite valider le schéma par des essais pluie/sec.",
           "indices": [
             "Place chaque constituant dans acquérir, traiter ou commander.",
             "Indique les données et leur format sur chaque flèche.",
@@ -7949,10 +7949,10 @@
         {
           "id": "C4.4",
           "titre": "Analyser les engrenages du portail",
-          "consigne": "Sur la maquette du portail, identifie la roue menante et la roue menuée, leur sens de rotation et leur nombre de dents. Calcule le rapport de transmission et explique son effet sur le mouvement et la sécurité.",
+          "consigne": "Sur la maquette du portail, identifie la roue menante et la roue menée, leur sens de rotation et leur nombre de dents. Calcule le rapport de transmission et explique son effet sur le mouvement et la sécurité.",
           "indices": [
             "Repère visuellement les deux roues et leur contact.",
-            "Compte les dents et calcule le rapport menuée/menante.",
+            "Compte les dents des deux roues. Si l’une n’est qu’un secteur denté, estime le nombre de dents de la roue entière, puis calcule le rapport menée/menante.",
             "Relie le rapport au couple, à la vitesse et au risque d’écrasement."
           ],
           "points": 2,
@@ -7975,9 +7975,9 @@
           "titre": "Exploiter les données de supervision dans un tableur",
           "consigne": "Ouvre donnees/temperature_supervision.csv dans un tableur. Vérifie les formats, filtre les températures supérieures à 25 °C, trie les mesures et décris en langage naturel le comportement de la station.",
           "indices": [
-            "Contrôle le type de chaque colonne avant les calculs.",
+            "Contrôle le type de chaque colonne avant les calculs. À l’importation, indique la virgule comme séparateur de colonnes et le point comme signe décimal.",
             "Utilise un filtre puis un tri sans modifier le fichier source.",
-            "Relie les lignes filtrées aux états de la porte et de la lumière."
+            "Relie les lignes filtrées à l’état de la porte et au niveau de lumière."
           ],
           "points": 2,
           "cycle4": {
@@ -8024,7 +8024,7 @@
           "consigne": "Utilise la fiche aide/reseau/routage_cycle4.html. Avec la topologie et les tables de routage fournies, explique le trajet de la requête et de sa réponse, puis justifie la nécessité du routage.",
           "indices": [
             "Surligne les réseaux traversés dans chaque sens.",
-            "Associe chaque étape à une ligne de la table fournie.",
+            "Associe chaque passage d’un routeur à l’autre à une ligne des tables fournies. Les autres étapes utilisent la passerelle ou un réseau directement relié.",
             "Explique ce qui arriverait si une route était absente."
           ],
           "points": 2,
@@ -8033,7 +8033,7 @@
             "reference": "PDF p. 34-35",
             "objectif": "Justifier un protocole de routage lors d’une activité débranchée avec table fournie.",
             "besoin": "Comprendre la communication entre un réseau local et un serveur distant.",
-            "analyse": "Lire une topologie et associer chaque saut aux routes fournies.",
+            "analyse": "Lire une topologie et associer chaque passage entre routeurs aux routes fournies.",
             "protocole": "Résoudre l’aller-retour sur papier avec les tables fournies, sans simulation.",
             "critere": "Les deux trajets et le rôle de chaque route sont expliqués correctement.",
             "validation": "enseignant"
@@ -15643,13 +15643,13 @@
           "titre": "La table de routage",
           "consigne": "Après l’activité débranchée C4.7 sur la fiche aide/reseau/routage_cycle4.html, utilise les tables de routage fournies pour vérifier dans la simulation le ping de la micro:bit 1 vers 10.0.0.5 et sa réponse. Explique le trajet aller-retour sans modifier les tables.",
           "indices": [
-            "Sur la fiche C4.7, associe chaque saut de la requête et de la réponse à une route fournie.",
+            "Sur la fiche C4.7, associe chaque passage d’un routeur à l’autre, à l’aller et au retour, à une route fournie.",
             "Dans la simulation, lance le ping et observe le journal aller-retour sans modifier les tables.",
             "Explique le rôle de la route du routeur 2 vers 192.168.1.0."
           ],
           "regle": {
             "reseau": {
-              "ping": {
+              "ping_envoye": {
                 "de": "micro:bit 1",
                 "vers": "10.0.0.5"
               }
@@ -15868,7 +15868,7 @@
             "analyse": "Sur la fiche C4.7, expliquer le rôle de chaque route avant d’utiliser la simulation.",
             "protocole": "Réaliser l’activité débranchée C4.7, puis vérifier dans la simulation le ping et sa réponse avec les tables fournies.",
             "critere": "Le trajet aller-retour est justifié sur la fiche et confirmé par la simulation.",
-            "validation": "structure"
+            "validation": "comportement"
           },
           "competences": [
             "objets.routage"

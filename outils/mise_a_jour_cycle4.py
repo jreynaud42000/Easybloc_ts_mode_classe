@@ -275,14 +275,14 @@ def niveau_c4():
     activites = [
         activite("C4.1", "Mesurer la distance d’arrêt du robot",
                  "À partir du programme du Maqueen, définis un protocole pour mesurer sa distance d’arrêt à trois vitesses. Compare chaque mesure à l’exigence de 15 cm et conclus.",
-                 ["Choisis une vitesse, une méthode de mesure et trois essais reproductibles.", "Consigne les distances dans un tableau et calcule une valeur représentative.", "Compare la valeur représentative à 15 cm et propose une amélioration."],
+                 ["Choisis trois vitesses, une méthode de mesure et trois essais reproductibles par vitesse.", "Consigne les distances dans un tableau et calcule une valeur représentative.", "Compare la valeur représentative à 15 cm et propose une amélioration."],
                  C("3e", "PDF p. 23-24", "Définir et mettre en œuvre un protocole de mesure de performance.",
                    "Valider la distance d’arrêt d’un robot mobile par rapport à une exigence de sécurité.",
-                   "Choisir les grandeurs, les essais et le mode de calcul représentative.",
+                   "Choisir les grandeurs, les essais et le mode de calcul d’une valeur représentative.",
                    "Réaliser trois essais à trois vitesses avec le même protocole et comparer les résultats à 15 cm.",
                    "Le protocole est reproductible et la conclusion compare explicitement les mesures à 15 cm.")),
         activite("C4.2", "Valider le seuil du lampadaire",
-                 "Mesure le seuil de bascule jour/nuit du LAMP:bit avec un protocole et un instrument de mesure choisis. Compare le résultat à l’exigence fournie par l’enseignant.",
+                 "Mesure le seuil de bascule jour/nuit du LAMP:bit en suivant le protocole fourni par l’enseignant, avec un instrument de mesure que tu choisis. Compare le résultat à l’exigence fournie.",
                  ["Définis ce que signifie « jour » et « nuit » avec une exigence mesurable.", "Répète les mesures en faisant varier lentement la lumière.", "Compare le seuil observé à l’exigence et conclus."],
                  C("4e", "PDF p. 23-24", "Choisir les appareils et mesurer une performance à partir d’un protocole donné.",
                    "Valider la précision de commutation d’un éclairage intelligent.",
@@ -290,7 +290,7 @@ def niveau_c4():
                    "Appliquer le protocole fourni en faisant varier la lumière et en relevant le seuil dans les deux sens.",
                    "Le seuil mesuré est comparé à l’exigence et les écarts sont expliqués.")),
         activite("C4.3", "Schématiser la chaîne d’information de la pergola",
-                 "Dessine la chaîne d’information de la pergola : capteurs pluie et niveau d’eau, traitement, lames et éclairage. Fais ensuite valider le schéma par des essais pluie/sec.",
+                 "Dessine la chaîne d’information de la pergola : capteur d’eau (pluie et niveau d’eau), traitement, lames et éclairage. Fais ensuite valider le schéma par des essais pluie/sec.",
                  ["Place chaque constituant dans acquérir, traiter ou commander.", "Indique les données et leur format sur chaque flèche.", "Crée les événements pluie et sec et compare les réactions au schéma."],
                  C("4e", "PDF p. 31-32, 56", "Associer les constituants de la chaîne d’information à leur fonction et valider par événements.",
                    "Comprendre et valider l’automatisme d’une pergola.",
@@ -298,8 +298,8 @@ def niveau_c4():
                    "Créer les événements pluie et sec puis comparer chaque réaction au schéma.",
                    "Le schéma est exact et tous les comportements observés y sont reliés.")),
         activite("C4.4", "Analyser les engrenages du portail",
-                 "Sur la maquette du portail, identifie la roue menante et la roue menuée, leur sens de rotation et leur nombre de dents. Calcule le rapport de transmission et explique son effet sur le mouvement et la sécurité.",
-                 ["Repère visuellement les deux roues et leur contact.", "Compte les dents et calcule le rapport menuée/menante.", "Relie le rapport au couple, à la vitesse et au risque d’écrasement."],
+                 "Sur la maquette du portail, identifie la roue menante et la roue menée, leur sens de rotation et leur nombre de dents. Calcule le rapport de transmission et explique son effet sur le mouvement et la sécurité.",
+                 ["Repère visuellement les deux roues et leur contact.", "Compte les dents des deux roues. Si l’une n’est qu’un secteur denté, estime le nombre de dents de la roue entière, puis calcule le rapport menée/menante.", "Relie le rapport au couple, à la vitesse et au risque d’écrasement."],
                  C("5e", "PDF p. 28, 50", "Identifier un mécanisme de transmission dans un prototype.",
                    "Comprendre la transmission du mouvement du portail et sa sécurité.",
                    "Nommer les roues, compter les dents et calculer le rapport de transmission.",
@@ -307,7 +307,7 @@ def niveau_c4():
                    "Le rapport et ses effets sur vitesse, couple et sécurité sont correctement expliqués.")),
         activite("C4.5", "Exploiter les données de supervision dans un tableur",
                  "Ouvre donnees/temperature_supervision.csv dans un tableur. Vérifie les formats, filtre les températures supérieures à 25 °C, trie les mesures et décris en langage naturel le comportement de la station.",
-                 ["Contrôle le type de chaque colonne avant les calculs.", "Utilise un filtre puis un tri sans modifier le fichier source.", "Relie les lignes filtrées aux états de la porte et de la lumière."],
+                 ["Contrôle le type de chaque colonne avant les calculs. À l’importation, indique la virgule comme séparateur de colonnes et le point comme signe décimal.", "Utilise un filtre puis un tri sans modifier le fichier source.", "Relie les lignes filtrées à l’état de la porte et au niveau de lumière."],
                  C("4e", "PDF p. 32-33", "Analyser une table de données de supervision d’un OST.",
                    "Comprendre le fonctionnement d’une station météo à partir de ses données.",
                    "Identifier formats, filtrage, tri et relations entre descripteurs.",
@@ -323,10 +323,10 @@ def niveau_c4():
                    "Le choix est justifié par des critères explicites et les limites sont discutées par le groupe.")),
         activite("C4.7", "Comprendre le routage sans ordinateur",
                  "Utilise la fiche aide/reseau/routage_cycle4.html. Avec la topologie et les tables de routage fournies, explique le trajet de la requête et de sa réponse, puis justifie la nécessité du routage.",
-                 ["Surligne les réseaux traversés dans chaque sens.", "Associe chaque étape à une ligne de la table fournie.", "Explique ce qui arriverait si une route était absente."],
+                 ["Surligne les réseaux traversés dans chaque sens.", "Associe chaque passage d’un routeur à l’autre à une ligne des tables fournies. Les autres étapes utilisent la passerelle ou un réseau directement relié.", "Explique ce qui arriverait si une route était absente."],
                  C("3e", "PDF p. 34-35", "Justifier un protocole de routage lors d’une activité débranchée avec table fournie.",
                    "Comprendre la communication entre un réseau local et un serveur distant.",
-                   "Lire une topologie et associer chaque saut aux routes fournies.",
+                   "Lire une topologie et associer chaque passage entre routeurs aux routes fournies.",
                    "Résoudre l’aller-retour sur papier avec les tables fournies, sans simulation.",
                    "Les deux trajets et le rôle de chaque route sont expliqués correctement.")),
         activite("C4.8", "Chiffrer pour protéger les échanges",
@@ -373,9 +373,9 @@ ROUTAGE_HTML = """<!DOCTYPE html>
 <p><b>C4.7 · 3e · PDF p. 34-35.</b> Aucun ordinateur n’est nécessaire. Lis la topologie et les tables, puis réponds aux questions sur papier.</p>
 <h2>1. Topologie</h2><p class="schema">micro:bit 192.168.1.10/24 — Switch — Routeur 1 (172.16.0.1) === 172.16.0.0/24 === (172.16.0.2) Routeur 2 — Serveur MQTT 10.0.0.5/24</p>
 <p>La micro:bit a pour passerelle 192.168.1.1. Le serveur a pour passerelle 10.0.0.1.</p>
-<h2>2. Tables fournies</h2><h3>Routeur 1</h3><table><tr><th>Réseau destination</th><th>Masque</th><th>Via</th></tr><tr><td>10.0.0.0</td><td>255.255.255.0</td><td>172.16.0.2</td></tr></table>
+<h2>2. Tables fournies</h2><p>Les réseaux directement reliés à un routeur ne figurent pas dans sa table : il les connaît déjà.</p><h3>Routeur 1</h3><table><tr><th>Réseau destination</th><th>Masque</th><th>Via</th></tr><tr><td>10.0.0.0</td><td>255.255.255.0</td><td>172.16.0.2</td></tr></table>
 <h3>Routeur 2</h3><table><tr><th>Réseau destination</th><th>Masque</th><th>Via</th></tr><tr><td>192.168.1.0</td><td>255.255.255.0</td><td>172.16.0.1</td></tr></table>
-<h2>3. Questions</h2><ol><li>Trace le trajet de la requête de 192.168.1.10 vers 10.0.0.5 en associant chaque saut à une table.</li><li>Trace le trajet de la réponse en sens inverse.</li><li>Explique pourquoi le routeur 2 a besoin de la route vers 192.168.1.0.</li><li>Que deviendrait la réponse si cette route était absente ?</li></ol>
+<h2>3. Questions</h2><ol><li>Trace le trajet de la requête de 192.168.1.10 vers 10.0.0.5 en associant chaque passage d’un routeur à l’autre à une ligne des tables.</li><li>Trace le trajet de la réponse en sens inverse.</li><li>Explique pourquoi le routeur 2 a besoin de la route vers 192.168.1.0.</li><li>Que deviendrait la réponse si cette route était absente ?</li></ol>
 <p><b>Critère de réussite :</b> les deux trajets et le rôle de chaque route sont justifiés sans utiliser la simulation.</p>
 </body></html>"""
 
@@ -636,11 +636,13 @@ def main():
     # R3.2 : tables fournies, activité débranchée préalable puis validation simulée.
     r32 = par_id["R3.2"]
     r32["depart_reseau"] = copy.deepcopy(r32["solution_reseau"])
+    # Le plan de départ est déjà juste : seul un ping réellement envoyé (et sa réponse) prouve le travail.
+    r32["regle"] = {"reseau": {"ping_envoye": {"de": "micro:bit 1", "vers": "10.0.0.5"}}}
     r32["consigne"] = ("Après l’activité débranchée C4.7 sur la fiche aide/reseau/routage_cycle4.html, "
                        "utilise les tables de routage fournies pour vérifier dans la simulation le ping de la micro:bit 1 "
                        "vers 10.0.0.5 et sa réponse. Explique le trajet aller-retour sans modifier les tables.")
     r32["indices"] = [
-        "Sur la fiche C4.7, associe chaque saut de la requête et de la réponse à une route fournie.",
+        "Sur la fiche C4.7, associe chaque passage d’un routeur à l’autre, à l’aller et au retour, à une route fournie.",
         "Dans la simulation, lance le ping et observe le journal aller-retour sans modifier les tables.",
         "Explique le rôle de la route du routeur 2 vers 192.168.1.0.",
     ]

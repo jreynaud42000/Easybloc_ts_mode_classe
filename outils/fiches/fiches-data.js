@@ -971,7 +971,7 @@ window.FICHES = [
     savoir: [
       'Le capteur utilise les broches **P1** (émission) et **P2** (écho), fixées par le robot : elles ne peuvent pas servir à autre chose.',
       'Il renvoie **0** quand aucun écho ne revient (obstacle trop loin ou surface qui absorbe le son).',
-      'Dans le simulateur, réglez la distance avec le curseur de distance du robot.',
+      'Dans le simulateur, réglez la distance avec le curseur de distance du robot. Si des obstacles sont posés sur la piste, le curseur est bloqué : la distance est mesurée jusqu\'à l\'obstacle.',
     ],
     legende: 'La distance mesurée devant le robot s\'affiche chaque seconde sur la matrice de LED.',
   },
@@ -1244,7 +1244,7 @@ window.FICHES = [
     ],
     savoir: [
       'Le capteur est lu sur la broche **P0**, sauf si le bloc « Kitrobot v2 : capteur ultrason sur … » en indique une autre.',
-      'Dans le simulateur, réglez la distance avec le curseur de distance du robot.',
+      'Dans le simulateur, réglez la distance avec le curseur de distance du robot. Si des obstacles sont posés sur la piste, le curseur est bloqué : la distance est mesurée jusqu\'à l\'obstacle.',
     ],
     legende: 'La distance mesurée devant le robot s\'affiche chaque seconde sur la matrice de LED.',
   },
@@ -1555,7 +1555,7 @@ window.FICHES = [
     savoir: [
       'Le capteur utilise les broches **P13** (émission) et **P14** (écho), fixées par le robot : elles ne peuvent pas servir à autre chose.',
       'Il renvoie **0** quand aucun écho ne revient (obstacle trop loin ou surface qui absorbe le son).',
-      'Dans le simulateur, réglez la distance avec le curseur de distance du robot.',
+      'Dans le simulateur, réglez la distance avec le curseur de distance du robot. Si des obstacles sont posés sur la piste, le curseur est bloqué : la distance est mesurée jusqu\'à l\'obstacle.',
     ],
     legende: 'La distance mesurée devant le robot s\'affiche chaque seconde sur la matrice de LED.',
   },

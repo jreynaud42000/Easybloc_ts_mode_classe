@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["app.py"],
       "port": 8000
+    },
+    {
+      "name": "easybloc_fiches",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["outils/fiches/serveur-fiches.py", "8041"],
+      "port": 8041
     }
   ]
 }

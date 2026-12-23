@@ -7,7 +7,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[2]
 CLES_CYCLE4 = {"classe", "reference", "objectif", "besoin", "analyse", "protocole", "critere", "validation"}
 CLES_COMPORTEMENT = {"ping_envoye", "web_envoye", "ts_recu", "mqtt_publie", "mqtt_remis"}
-IDS_COMPORTEMENT = {"R5.3", "R5.5", "R4.4", "R4.5", "R3.3", "R3.4", "R3.5"}
+IDS_COMPORTEMENT = {"R5.3", "R5.5", "R4.4", "R4.5", "R3.2", "R3.3", "R3.4", "R3.5"}
 
 
 def charger(chemin):
@@ -148,6 +148,7 @@ class TestContenuCycle4(unittest.TestCase):
         self.assertNotIn("engrenages", self.niveaux["ts2"].get("notion", "").lower())
         r32 = self.par_id["R3.2"][1]
         self.assertEqual(r32["depart_reseau"], r32["solution_reseau"])
+        self.assertIn("ping_envoye", r32["regle"]["reseau"])   # sinon validé dès l'ouverture
         self.assertIn("C4.7", r32["consigne"])
         r35 = self.par_id["R3.5"][1]
         self.assertEqual(set(r35["solutions_par_carte"]), {"Carte 1", "Carte 2"})
